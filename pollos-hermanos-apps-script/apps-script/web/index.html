@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #0f1420; --card: #1a2132; --card2: #242d44; --line: #2c3650;
+    --text: #eef1f7; --muted: #9aa4b8; --gold: #f5b82e; --green: #3ecf8e; --red: #ff6b6b; --yellow: #ffd166;
+    --wa: #25d366;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent;
+  }
+  header { padding: 16px 16px 10px; display: flex; gap: 12px; align-items: center; max-width: 720px; margin: 0 auto; }
+  header img { width: 56px; height: 56px; flex: none; }
+  header .info { flex: 1; min-width: 0; }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .redondo { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--card2); color: var(--text); font-size: 20px; }
+  #refrescar.girando { animation: girar 1s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+
+  nav { position: sticky; top: 0; z-index: 5; display: flex; background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav button {
+    flex: 1; padding: 10px 2px 8px; background: none; border: 0; border-bottom: 3px solid transparent;
+    color: var(--muted); font-size: 12px; font-weight: 600; font-family: inherit;
+  }
+  nav button i { display: block; font-style: normal; font-size: 18px; margin-bottom: 2px; }
+  @media (min-width: 600px) {
+    nav button { font-size: 15px; padding: 14px 4px; }
+    nav button i { display: inline; font-size: 15px; margin: 0 6px 0 0; }
+  }
+  nav button.on { color: var(--gold); border-color: var(--gold); }
+
+  main { padding: 14px 16px 60px; max-width: 720px; margin: 0 auto; }
+  .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 18px; margin: 6px 0 2px; }
+  .card h3 { font-size: 15px; margin: 18px 0 4px; }
+  .chip { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--card2); color: var(--muted); margin-right: 6px; }
+  .chip.vivo { background: rgba(62, 207, 142, .15); color: var(--green); }
+  .chip.prep { background: rgba(255, 209, 102, .15); color: var(--yellow); }
+
+  .stats { display: flex; gap: 8px; margin-top: 14px; }
+  .stat { flex: 1; background: var(--card2); border-radius: 10px; padding: 10px 4px; text-align: center; min-width: 0; }
+  .stat b { display: block; font-size: 22px; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .barra { height: 10px; background: var(--card2); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .barra > div { height: 100%; background: var(--green); border-radius: 99px; }
+
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .fila:last-child { border-bottom: 0; }
+  .fila[data-tag] { cursor: pointer; }
+  .fila[data-tag]:active { background: var(--card2); }
+  .fila .izq { min-width: 0; }
+  .fila .nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fila .det { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .fila .der { flex: none; text-align: right; font-weight: 600; }
+  .pos { color: var(--muted); font-weight: 400; display: inline-block; min-width: 26px; }
+
+  .rojo { color: var(--red); } .verde { color: var(--green); } .oro { color: var(--gold); } .gris { color: var(--muted); }
+  .amarillo { color: var(--yellow); }
+
+  .actividad { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: 10px; }
+  .actividad .icono { font-size: 26px; flex: none; }
+  .actividad b { display: block; font-size: 16px; }
+  .actividad span { font-size: 13px; color: var(--text); opacity: .85; }
+  .actividad.verde { background: rgba(62, 207, 142, .14); }
+  .actividad.amarillo { background: rgba(255, 209, 102, .14); }
+  .actividad.rojo { background: rgba(255, 107, 107, .14); }
+  .actividad.gris { background: var(--card2); }
+
+  .par { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .par:last-child { border-bottom: 0; }
+  .par .fila { border-bottom: 0; padding: 6px 0; }
+  .par .entra { margin-left: 18px; padding-left: 10px; border-left: 2px solid var(--green); }
+  .par .entra.alt { border-left-color: var(--yellow); }
+  .par .entra.peor { border-left-color: var(--red); }
+  .par .sin-cambio { margin-left: 18px; padding: 4px 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 13px; }
+  .boton {
+    display: block; width: 100%; margin-top: 10px; padding: 13px; border: 0; border-radius: 10px; text-align: center;
+    background: var(--gold); color: #1a1300; font-size: 15px; font-weight: 700; text-decoration: none; font-family: inherit;
+  }
+  .boton.wa { background: var(--wa); color: #06281a; }
+  .boton.sec { background: var(--card2); color: var(--text); }
+  details summary { color: var(--muted); padding-top: 14px; font-size: 14px; }
+
+  .rondas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+  .ronda { background: var(--card2); border-radius: 8px; padding: 7px 2px; text-align: center; font-size: 11px; color: var(--muted); }
+  .ronda b { display: block; font-size: 15px; color: var(--text); margin: 2px 0; }
+  .ronda.vivo { outline: 2px solid var(--green); }
+  .ronda.victoria { background: rgba(62, 207, 142, .16); }
+  .ronda.derrota { background: rgba(255, 107, 107, .16); }
+  .ronda.empate { background: rgba(255, 209, 102, .16); }
+  .stat small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .fila.nuestro { background: rgba(245, 184, 46, .10); border-radius: 8px; padding-left: 6px; padding-right: 6px; }
+  .fila.nuestro .nombre { color: var(--gold); }
+  img.insignia { width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; }
+  details.ronda-detalle { border-bottom: 1px solid var(--line); }
+  details.ronda-detalle:last-child { border-bottom: 0; }
+  details.ronda-detalle > summary { list-style: none; cursor: pointer; padding: 0; }
+  details.ronda-detalle > summary::-webkit-details-marker { display: none; }
+  details.ronda-detalle > summary .fila { border-bottom: 0; }
+  details.ronda-detalle > summary .nombre::after { content: ' ▸'; color: var(--muted); }
+  details.ronda-detalle[open] > summary .nombre::after { content: ' ▾'; }
+  .ataques { margin: 0 0 10px 12px; padding-left: 10px; border-left: 2px solid var(--line); }
+  .ataques .fila { padding: 7px 0; }
+
+  .buscar {
+    width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card2); color: var(--text); font-size: 16px; font-family: inherit;
+  }
+  .filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .filtros button {
+    padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card2);
+    color: var(--muted); font-size: 13px; font-family: inherit;
+  }
+  .filtros button.on { background: rgba(245, 184, 46, .15); border-color: var(--gold); color: var(--gold); }
+  .filtros button span { opacity: .7; }
+  .orden { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+  .orden select {
+    flex: 1; padding: 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--card2);
+    color: var(--text); font-size: 15px; font-family: inherit;
+  }
+  .fila.sel { background: rgba(245, 184, 46, .12); border-radius: 8px; }
+
+  /* PC: en la pestaña Miembros, lista a la izquierda y perfil a la derecha. En el celular el panel no existe. */
+  #perfilLateral { display: none; }
+  @media (min-width: 960px) {
+    main.con-perfil { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    main.con-perfil #perfilLateral { display: block; position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow-y: auto; }
+  }
+  /* Gráficos de barras (una sola serie): barras de máx. 24px, punta redondeada, 2px de separación, grilla tenue */
+  .grafico { margin-top: 14px; }
+  .g-area { position: relative; height: 150px; margin: 8px 0 0 36px; }
+  .g-linea { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+  .g-linea span { position: absolute; left: -36px; top: -8px; width: 30px; text-align: right; font-size: 11px; color: var(--muted); }
+  .g-barras { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+  .g-barra {
+    flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; position: relative;
+    background: none; border: 0; padding: 0; cursor: pointer; min-width: 0;
+  }
+  .g-barra > span { width: 100%; max-width: 24px; height: var(--h); min-height: 2px; background: var(--gold); border-radius: 4px 4px 0 0; }
+  .g-barra:hover > span, .g-barra:focus-visible > span, .g-barra.activa > span { filter: brightness(1.25); }
+  .g-barra:focus-visible { outline: none; }
+  .g-barra .g-valor { position: absolute; bottom: calc(var(--h) + 3px); font-size: 11px; font-style: normal; color: var(--text); white-space: nowrap; }
+  .g-ejes { display: flex; gap: 2px; margin: 4px 0 0 36px; }
+  .g-ejes span { flex: 1; min-width: 0; font-size: 10px; color: var(--muted); text-align: center; white-space: nowrap; overflow: visible; }
+  .grafico table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .grafico th, .grafico td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+  .grafico th { color: var(--muted); font-weight: 600; }
+  #tip {
+    position: fixed; z-index: 40; max-width: 240px; padding: 8px 10px; border-radius: 8px; pointer-events: none;
+    background: #0b0f18; border: 1px solid var(--line); color: var(--text); font-size: 13px; white-space: pre-line;
+  }
+  #tip b { display: block; font-size: 15px; }
+
+  .selector { width: 100%; margin-top: 10px; padding: 9px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card2); color: var(--text); font-size: 15px; font-family: inherit; }
+  .mvp { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .mvp:last-child { border-bottom: 0; }
+  .mvp h3 { margin: 0 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .mvp .fila { padding: 4px 0; border-bottom: 0; }
+  .mvp .otros { font-size: 13px; color: var(--muted); }
+
+  .enlaces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip-enlace {
+    padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card2);
+    color: var(--text); font-size: 13px; text-decoration: none;
+  }
+  button.chip-enlace { font-family: inherit; cursor: pointer; }
+  .bases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .base { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--card); }
+  .base img, .base-sin-foto { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .base-sin-foto { display: flex; align-items: center; justify-content: center; background: var(--card2); color: var(--muted); font-size: 28px; font-weight: 700; }
+  .base-info { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 12px; }
+  .base-info .boton { margin-top: auto; }
+  .boton-mini {
+    display: inline-block; padding: 8px 10px; border-radius: 8px; background: var(--gold); color: #1a1300;
+    font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  }
+  .tabla-th { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  .tabla-th th, .tabla-th td { padding: 6px; border-bottom: 1px solid var(--line); text-align: center; }
+  .tabla-th th { color: var(--muted); font-weight: 600; }
+
+  details.gestion { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 10px; }
+  details.gestion > summary { cursor: pointer; padding: 8px 0; color: var(--text); font-size: 15px; }
+  details.gestion > summary .nota { margin-top: 2px; }
+  .ranked { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--card2); }
+  .ranked img.insignia { margin: 0; flex: none; }
+  .ranked b { display: block; }
+  .ranked > div > span { font-size: 13px; color: var(--muted); }
+  .comparar-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tabla-comparar { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; table-layout: fixed; }
+  .tabla-comparar th, .tabla-comparar td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: center; overflow-wrap: anywhere; }
+  .tabla-comparar th { color: var(--gold); }
+  .tabla-comparar td:first-child { text-align: left; color: var(--muted); font-size: 13px; width: 38%; }
+  .tabla-comparar td.gana { color: var(--green); font-weight: 700; background: rgba(62, 207, 142, .08); }
+  .tabla-comparar tr.total td { font-weight: 700; border-bottom: 0; }
+  .tabla-comparar img.insignia { margin-right: 4px; }
+  .segmentado { display: flex; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 12px; background: var(--card); }
+  .segmentado button {
+    flex: 1; padding: 10px; border: 0; border-radius: 9px; background: none;
+    color: var(--muted); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .segmentado button.on { background: var(--card2); color: var(--gold); }
+
+  details.categoria { border-bottom: 1px solid var(--line); }
+  details.categoria:last-of-type { border-bottom: 0; }
+  details.categoria > summary { list-style: none; cursor: pointer; padding: 12px 0 8px; color: var(--text); font-size: 15px; }
+  details.categoria > summary::-webkit-details-marker { display: none; }
+  details.categoria > summary .heroe-fila > span::after { content: ' ▸'; color: var(--muted); }
+  details.categoria[open] > summary .heroe-fila > span::after { content: ' ▾'; }
+  .heroe { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .heroe:last-of-type { border-bottom: 0; }
+  .heroe-fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; }
+  .con-icono { display: flex; align-items: center; min-width: 0; }
+  .icono-ej { width: 32px; height: 32px; flex: none; margin-right: 10px; border-radius: 7px; object-fit: contain; }
+  .medidor { height: 8px; margin: 6px 0 4px; border-radius: 99px; overflow: hidden; background: var(--card2); }
+  .medidor > div { height: 100%; border-radius: 99px; }
+  .m-verde { background: var(--green); } .m-amarillo { background: var(--yellow); } .m-rojo { background: var(--red); }
+
+  .cerrar-lateral { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .cerrar-lateral .redondo { width: 36px; height: 36px; font-size: 16px; }
+  .lista-scroll {
+    max-height: 340px; overflow-y: auto; overscroll-behavior: contain; margin-top: 6px; padding-right: 4px;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .lista-scroll::-webkit-scrollbar { width: 6px; }
+  .lista-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+  .vacio { color: var(--muted); text-align: center; padding: 18px 0 6px; }
+  .nota { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  #cargando { text-align: center; padding: 70px 0; color: var(--muted); }
+
+  #perfil { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; }
+  #perfil .barra-sup {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  #perfil .barra-sup span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 30; background: var(--green); color: #06281a;
+    padding: 10px 18px; border-radius: 99px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  #toast.visible { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <img id="insignia" alt="" hidden>
+  <div class="info">
+    <h1 id="titulo">Pollos Hermanos</h1>
+    <div class="sub" id="subtitulo"></div>
+    <div class="sub" id="actualizado"></div>
+  </div>
+  <button id="refrescar" class="redondo" title="Actualizar ahora">⟳</button>
+</header>
+<nav>
+  <button data-tab="guerra" class="on"><i>⚔️</i>Guerra</button>
+  <button data-tab="liga"><i>🏆</i>Liga</button>
+  <button data-tab="capital"><i>🏰</i>Capital</button>
+  <button data-tab="bases"><i>🏠</i>Bases</button>
+  <button data-tab="clan"><i>📈</i>Clan</button>
+  <button data-tab="miembros"><i>👥</i>Miembros</button>
+</nav>
+<main>
+  <div id="cargando">Cargando…</div>
+  <section id="guerra"></section>
+  <section id="liga" hidden></section>
+  <section id="capital" hidden></section>
+  <section id="bases" hidden></section>
+  <section id="clan" hidden></section>
+  <section id="miembros" hidden></section>
+  <aside id="perfilLateral"></aside>
+</main>
+<div id="perfil" hidden></div>
+<div id="tip" hidden></div>
+<div id="toast"></div>
+
+<script>
+  // Adaptador: fuera de Google, google.script.run.<funcion>() llama al web app de Apps Script por fetch.
+  // Pega aquí la URL de la implementación (termina en /exec).
+  const API_URL = 'PEGA_AQUI_LA_URL_EXEC';
+  const google = { script: { run: (function ejecutor(ok, fallo) {
+    return new Proxy({}, { get: (_, nombre) =>
+      nombre === 'withSuccessHandler' ? f => ejecutor(f, fallo)
+      : nombre === 'withFailureHandler' ? f => ejecutor(ok, f)
+      : () => fetch(API_URL + '?formato=json' + (nombre === 'refrescarDashboard' ? '&accion=refrescar' : ''))
+          .then(r => r.text()).then(ok).catch(fallo) });
+  })(() => {}, () => {}) } };
+
+  // Apps Script corta las líneas que tienen dos barras seguidas dentro de los template literals
+  // (las toma como comentario), por eso los links van acá en comillas normales y con las barras escapadas.
+  const URL_WHATSAPP = 'https:\/\/wa.me/?text=';
+  const URL_PERFIL_COC = 'https:\/\/link.clashofclans.com/es?action=OpenPlayerProfile&tag=';
+  const URL_YOUTUBE = 'https:\/\/www.youtube.com/results?search_query=';
+  const URL_GOOGLE = 'https:\/\/www.google.com/search?q=';
+  const URL_CLASHLOOT = 'https:\/\/clashloot.com/es/coc/bases/cwl_war';
+  // Íconos de tropas, héroes, hechizos, mascotas y máquinas de asedio (proyecto público clash-of-clans-data)
+  const URL_ICONOS = 'https:\/\/cdn.jsdelivr.net/gh/chiefpansancolt/clash-of-clans-data@main/images/home/';
+
+  let D = null;
+  let perfilAbierto = null;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const suma = (lista, f) => lista.reduce((s, x) => s + f(x), 0);
+
+  function duracion(ms) {
+    if (ms <= 0) return 'unos instantes';
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    if (d) return `${d} d ${h} h`;
+    return h ? `${h} h ${m} min` : `${m} min`;
+  }
+
+  function hace(ms) {
+    const min = Math.round((Date.now() - ms) / 6e4);
+    if (min < 1) return 'recién';
+    if (min < 60) return `hace ${min} min`;
+    return `hace ${duracion(Date.now() - ms)}`;
+  }
+
+  function fecha(ms) {
+    return new Date(ms).toLocaleDateString('es', { day: 'numeric', month: 'short' });
+  }
+
+  function toast(texto) {
+    const t = $('toast');
+    t.textContent = texto;
+    t.classList.add('visible');
+    setTimeout(() => t.classList.remove('visible'), 2000);
+  }
+
+  function copiar(texto) {
+    const respaldo = () => {
+      const area = document.createElement('textarea');
+      area.value = texto;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+      toast('✅ Copiado');
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => toast('✅ Copiado'), respaldo);
+    else respaldo();
+  }
+
+  // Si nunca se le detectó un cambio, los días cuentan desde que empezó el registro: son un mínimo ("7+ días")
+  const diasTxt = m => `${m.dias}${m.ultimaActividad ? '' : '+'}`;
+  const actividadSinDatos = m => m.dias == null || (!m.ultimaActividad && m.dias < 3);
+
+  // Nivel de actividad según los días sin cambios en la cuenta: menos de 3 activo, 3 a 6 poco activo, 7+ inactivo
+  function nivelActividad(m) {
+    if (actividadSinDatos(m)) return { clase: 'gris', icono: '⚪', titulo: 'Sin datos todavía', detalle: 'Todavía no se le ha visto actividad.' };
+    const cuando = m.ultimaActividad ? `Último cambio detectado ${hace(m.ultimaActividad)}` : 'Todavía no se le ha visto actividad.';
+    if (m.dias >= 7) return { clase: 'rojo', icono: '🔴', titulo: `Inactivo · ${diasTxt(m)} días sin cambios`, detalle: cuando };
+    if (m.dias >= 3) return { clase: 'amarillo', icono: '🟡', titulo: `Poco activo · ${diasTxt(m)} días sin cambios`, detalle: cuando };
+    return { clase: 'verde', icono: '🟢', titulo: 'Activo', detalle: cuando };
+  }
+
+  // Listas largas en un cuadro de alto fijo que se desliza por dentro (así la tarjeta no alarga la página)
+  const cuadro = (html, cantidad) => cantidad > 7 ? `<div class="lista-scroll">${html}</div>` : html;
+
+  // Desde cuándo hay datos: lo que pasó antes no lo conocemos (por eso "desde antes del ...")
+  const inicioRegistro = () => Math.min(...D.miembros.map(x => x.entrada || x.primeraVez || Infinity));
+  const estabaDesdeInicio = m => (m.entrada || m.primeraVez) - inicioRegistro() < 6 * 3600e3;
+
+  // Fila tocable que abre el perfil del jugador
+  function fila(tag, izq, der, claseDer = '') {
+    return `<div class="fila" data-tag="${esc(tag)}"><div class="izq">${izq}</div><div class="der ${claseDer}">${der}</div></div>`;
+  }
+
+  // ─── Cabecera ───
+  function pintarCabecera() {
+    const c = D.clan || {};
+    if (c.insignia) { $('insignia').src = c.insignia; $('insignia').hidden = false; }
+    $('titulo').textContent = c.nombre || 'Pollos Hermanos';
+    $('subtitulo').textContent = [
+      c.nivel && `Nivel ${c.nivel}`, c.ligaGuerra, c.miembros != null && `👥 ${c.miembros}/50`,
+    ].filter(Boolean).join(' · ');
+    $('actualizado').textContent = [
+      c.victorias != null && `🏆 ${c.victorias} guerras ganadas`, c.racha && `🔥 racha de ${c.racha}`,
+      D.actualizado && `Actualizado ${hace(D.actualizado)}`,
+    ].filter(Boolean).join(' · ');
+  }
+
+  // ─── Pestaña Guerra ───
+  function tarjetaGuerra(w) {
+    const enCurso = w.estado === 'En curso', prep = w.estado === 'Preparación';
+    const total = suma(w.jugadores, j => j.disponibles);
+    const usados = suma(w.jugadores, j => Math.min(j.usados, j.disponibles));
+    const estrellas = suma(w.jugadores, j => j.estrellas);
+    const faltan = w.jugadores.filter(j => j.usados < j.disponibles);
+    const listos = w.jugadores.filter(j => j.usados >= j.disponibles);
+    const tipo = w.tipo === 'Liga' ? '🏆 Liga' : '⚔️ Guerra';
+    const tiempo = prep
+      ? `<span class="cuenta" data-t="${w.inicio}" data-txt="La batalla empieza en"></span>`
+      : enCurso ? `<span class="cuenta" data-t="${w.fin}" data-txt="Termina en"></span>`
+      : `Terminó el ${fecha(w.fin)}`;
+
+    let html = `<div class="card">
+      <span class="chip">${tipo}</span><span class="chip ${enCurso ? 'vivo' : prep ? 'prep' : ''}">${esc(w.estado)}</span>
+      <h2>vs ${esc(w.rival)}</h2>
+      <div class="sub">⏱ ${tiempo}</div>`;
+
+    if (prep) {
+      html += `<div class="nota">${w.jugadores.length} jugadores en la alineación.</div></div>`;
+      return html + (w.tipo === 'Liga' ? recomendacionLiga(w) : avisoGuerraAnterior(w));
+    }
+
+    html += `<div class="stats">
+        <div class="stat"><b>${usados}/${total}</b><span>ataques</span></div>
+        <div class="stat"><b class="oro">${estrellas}★</b><span>estrellas</span></div>
+        <div class="stat"><b class="${faltan.length ? 'rojo' : 'verde'}">${faltan.length}</b><span>${enCurso ? 'faltan' : 'no atacaron'}</span></div>
+      </div>
+      <div class="barra"><div style="width:${total ? usados / total * 100 : 0}%"></div></div>`;
+
+    if (faltan.length) {
+      html += `<h3 class="rojo">${enCurso ? '⏳ Faltan por atacar' : '❌ No usaron todos sus ataques'} (${faltan.length})</h3>`;
+      html += faltan.map(j => fila(j.tag,
+        `<div class="nombre"><span class="pos">${j.pos}.</span>${esc(j.nombre)}</div><div class="det">TH${j.th}</div>`,
+        `${j.usados}/${j.disponibles}`, 'rojo')).join('');
+      if (enCurso) {
+        const texto = `⚔️ Faltan por atacar: ${faltan.map(j => j.nombre).join(', ')}. ¡Quedan ${duracion(w.fin - Date.now())}! 🐔`;
+        html += `<a class="boton wa" target="_blank" href="${URL_WHATSAPP + encodeURIComponent(texto)}">💬 Enviar por WhatsApp</a>`;
+        html += `<button class="boton sec" data-copiar="${esc(texto)}">📋 Copiar para el chat del clan</button>`;
+      }
+    } else {
+      html += `<div class="vacio verde">✅ ¡Todos usaron sus ataques!</div>`;
+    }
+
+    if (listos.length) {
+      html += `<details><summary>Ya atacaron (${listos.length})</summary>` +
+        listos.map(j => fila(j.tag,
+          `<div class="nombre"><span class="pos">${j.pos}.</span>${esc(j.nombre)}</div><div class="det">TH${j.th}${j.destruccion != null ? ` · ${j.destruccion}%` : ''}</div>`,
+          `${j.estrellas}★`, 'oro')).join('') + '</details>';
+    }
+    return html + '</div>';
+  }
+
+  // La pestaña Guerra tiene dos vistas: lo que pasa ahora y el historial de guerras normales
+  let vistaGuerra = 'actual';
+
+  function pintarGuerra() {
+    const selector = `<div class="segmentado">
+      <button data-vista-guerra="actual" class="${vistaGuerra === 'actual' ? 'on' : ''}">⚔️ Actual</button>
+      <button data-vista-guerra="historial" class="${vistaGuerra === 'historial' ? 'on' : ''}">📜 Historial</button></div>`;
+    $('guerra').innerHTML = selector + (vistaGuerra === 'actual' ? htmlGuerraActual() : htmlHistorialGuerras());
+    if (vistaGuerra === 'historial' && $('mesHistorial')) {
+      $('mesHistorial').addEventListener('change', e => { mesHistorial = e.target.value; pintarGuerra(); });
+    }
+    actualizarCuentas();
+    marcarSeleccion();
+  }
+
+  function htmlGuerraActual() {
+    const activas = D.activas.slice().sort((a, b) => (a.estado === 'Preparación') - (b.estado === 'Preparación'));
+    const conjuntoTH = lista => [...new Set(lista)].filter(Boolean).sort((a, b) => b - a);
+    if (activas.length) {
+      // Cada guerra con su plan de ataque y su enfrentamiento; ataques y bases una sola vez para todos los TH en juego
+      const ths = conjuntoTH(activas.flatMap(w => w.jugadores.map(j => j.th)));
+      return activas.map(w => tarjetaGuerra(w) + tarjetaPlanAtaque(w) + tarjetaEnfrentamiento(w)).join('') + tarjetaEstrategias(ths) +
+        (activas.some(w => w.estado === 'Preparación') ? tarjetaIrABases(ths) : '');
+    }
+    const ths = conjuntoTH(D.miembros.map(m => m.th));
+    let html = `<div class="card"><div class="vacio">😴 No hay ninguna guerra en curso.</div></div>` + avisoGuerraAnterior(null) +
+      tarjetaIrABases(ths) + tarjetaEstrategias(ths);
+    if (D.ultima) html += `<div class="sub" style="margin:0 4px 8px">Última guerra:</div>` + tarjetaGuerra(D.ultima);
+    return html;
+  }
+
+  // ─── Plan de ataque ───
+  // Nunca se asigna una base de TH más alto que el del atacante. Las bases rivales se recorren de la más fuerte a la
+  // más débil y cada una va al jugador MÁS DÉBIL que todavía pueda atacarla (TH igual o mayor): así se asignan la
+  // mayor cantidad de ataques posibles y los grandes no se gastan en bases bajas. Entre iguales, se respeta el orden
+  // de posiciones, para que quede lo más parecido a un espejo.
+  function planDeAtaque(jugadores, rivales) {
+    const libres = jugadores.slice();
+    const asignado = new Map();
+    const sinAsignar = [];
+    rivales.slice().sort((a, b) => b.th - a.th || a.pos - b.pos).forEach(base => {
+      const candidatos = libres.filter(j => j.th >= base.th);
+      if (!candidatos.length) { sinAsignar.push(base); return; }
+      const minTH = Math.min(...candidatos.map(j => j.th));
+      const elegido = candidatos.filter(j => j.th === minTH).sort((a, b) => a.pos - b.pos)[0];
+      asignado.set(elegido.tag, base);
+      libres.splice(libres.indexOf(elegido), 1);
+    });
+    return {
+      plan: jugadores.slice().sort((a, b) => a.pos - b.pos).map(j => ({ j, o: asignado.get(j.tag) || null })),
+      sinAsignar: sinAsignar.sort((a, b) => a.pos - b.pos),
+    };
+  }
+
+  function tarjetaPlanAtaque(w) {
+    if (w.estado === 'Terminada') return '';
+    const r = (D.rivales || []).find(x => x.rival === w.rival && x.inicio === w.inicio);
+    if (!r || !r.miembros.length) return '';
+    const rivales = r.miembros.map(([pos, th, nombre]) => ({ pos, th, nombre }));
+    const { plan, sinAsignar } = planDeAtaque(w.jugadores, rivales);
+
+    const motivo = (j, o) => o.pos === j.pos ? '🪞 espejo' : o.th < j.th ? `⬇️ TH menor (${j.th - o.th})` : '= mismo TH';
+    const normal = w.tipo !== 'Liga';
+    const sinObjetivo = plan.filter(x => !x.o);
+    const consejoSinObjetivo = normal
+      ? 'que ataque una base ya atacada para sumar destrucción, o espere a que se limpien las bajas'
+      : 'mejor cambiarlo por alguien de TH más alto si se puede';
+    const texto = [`🎯 Plan de ataque vs ${w.rival}`,
+      ...plan.filter(x => x.o).map(x => `${x.j.pos}. ${x.j.nombre} → #${x.o.pos} (TH${x.o.th})`),
+      ...(sinObjetivo.length ? ['', `Sin base de su TH o menor: ${sinObjetivo.map(x => x.j.nombre).join(', ')} (${consejoSinObjetivo}).`] : []),
+      ...(normal && sinAsignar.length ? ['', `2° ataques: ${sinAsignar.map(b => `#${b.pos} (TH${b.th})`).join(', ')} y limpiar lo que quede.`] : []),
+      ...(normal && !sinAsignar.length ? ['', '2° ataque: libre, para limpiar las bases que queden.'] : []),
+    ].join('\n');
+
+    return `<div class="card"><h2>🎯 Plan de ataque</h2>
+      <div class="nota">Sugerencia según los TH de cada lado: nadie ataca una base de TH más alto que el suyo.${
+        normal ? ' Es para el primer ataque; el segundo queda para las bases sin asignar y para limpiar.' : ''} Ajústenla si saben que alguna base es más difícil.</div>` +
+      plan.map(({ j, o }) => {
+        const estado = j.usados >= j.disponibles ? '<span class="verde">✅ ya atacó</span>'
+          : j.usados > 0 ? `<span class="amarillo">${j.usados}/${j.disponibles} ataques</span>` : `TH${j.th}`;
+        return fila(j.tag, `<div class="nombre"><span class="pos">${j.pos}.</span>${esc(j.nombre)}</div><div class="det">${estado}</div>`,
+          o ? `🎯 #${o.pos} · TH${o.th}<br><span class="gris" style="font-weight:400;font-size:12px">${motivo(j, o)}</span>`
+            : `<span class="amarillo">sin base de su TH</span><br><span class="gris" style="font-weight:400;font-size:12px">${normal ? 'apoyar / limpiar' : 'evaluar cambio'}</span>`);
+      }).join('') +
+      (sinAsignar.length ? `<div class="nota">🎯 Bases sin asignar${normal ? ', para los 2° ataques de los más fuertes' : ''}: ${
+        sinAsignar.map(b => `#${b.pos} · TH${b.th}`).join(' · ')}</div>` : '') +
+      `<a class="boton wa" target="_blank" href="${URL_WHATSAPP + encodeURIComponent(texto)}">💬 Enviar plan por WhatsApp</a>
+       <button class="boton sec" data-copiar="${esc(texto)}">📋 Copiar plan</button></div>`;
+  }
+
+  // ─── Historial de guerras normales ───
+  let mesHistorial = 'todos';
+  const RESULTADO = {
+    victoria: { icono: '🏆', clase: 'verde', texto: 'Victoria' },
+    derrota: { icono: '💀', clase: 'rojo', texto: 'Derrota' },
+    empate: { icono: '🤝', clase: 'amarillo', texto: 'Empate' },
+  };
+
+  function htmlHistorialGuerras() {
+    const todas = D.historialNormal || [];
+    if (!todas.length) {
+      return `<div class="card"><div class="vacio">Todavía no hay guerras normales terminadas. Van a aparecer aquí a medida que se jueguen.</div></div>`;
+    }
+    const meses = [...new Set(todas.map(w => claveMes(w.inicio)))];
+    if (mesHistorial !== 'todos' && !meses.includes(mesHistorial)) mesHistorial = 'todos';
+    const lista = todas.filter(w => mesHistorial === 'todos' || claveMes(w.inicio) === mesHistorial);
+    const res = k => lista.filter(w => w.marcador && w.marcador.resultado === k).length;
+
+    // Racha: resultados iguales seguidos desde la guerra más reciente
+    const conResultado = todas.filter(w => w.marcador && w.marcador.resultado);
+    let racha = 0;
+    while (racha < conResultado.length && conResultado[racha].marcador.resultado === (conResultado[0] || {}).marcador.resultado) racha++;
+    const tipoRacha = racha ? RESULTADO[conResultado[0].marcador.resultado] : null;
+
+    const usados = suma(lista, w => suma(w.jugadores, j => Math.min(j.usados, j.disponibles)));
+    const disponibles = suma(lista, w => suma(w.jugadores, j => j.disponibles));
+    const part = disponibles ? Math.round(usados / disponibles * 100) : null;
+    const promedio = usados ? (suma(lista, w => suma(w.jugadores, j => j.estrellas)) / usados).toFixed(1) : '—';
+
+    let html = `<div class="card"><h2>📜 Guerras normales</h2>
+      <select class="selector" id="mesHistorial"><option value="todos">Todas las registradas (${todas.length})</option>${
+        meses.map(k => `<option value="${k}"${k === mesHistorial ? ' selected' : ''}>${nombreMes(k)}</option>`).join('')}</select>
+      <div class="stats">
+        <div class="stat"><b><span class="verde">${res('victoria')}</span>-<span class="rojo">${res('derrota')}</span>${res('empate') ? `-<span class="amarillo">${res('empate')}</span>` : ''}</b><span>victorias-derrotas${res('empate') ? '-empates' : ''}</span></div>
+        <div class="stat"><b>${tipoRacha ? `${tipoRacha.icono} ${racha}` : '—'}</b><span>racha actual</span></div>
+        <div class="stat"><b class="${part != null ? colorParticipacion(part) : ''}">${part != null ? part + '%' : '—'}</b><span>participación</span></div>
+        <div class="stat"><b class="oro">${promedio}★</b><span>por ataque</span></div>
+      </div></div>`;
+
+    html += `<div class="card"><h2>⚔️ Guerras</h2><div class="nota">Toca una guerra para ver cada ataque y la defensa de cada uno.</div>` +
+      lista.map(w => {
+        const m = w.marcador;
+        const info = m && RESULTADO[m.resultado];
+        const usadosW = suma(w.jugadores, j => Math.min(j.usados, j.disponibles));
+        const dispW = suma(w.jugadores, j => j.disponibles);
+        return `<details class="ronda-detalle"><summary><div class="fila"><div class="izq">
+            <div class="nombre">vs ${esc(w.rival)}</div>
+            <div class="det">${fecha(w.inicio)} · ${w.jugadores.length} contra ${w.jugadores.length} · ${usadosW}/${dispW} ataques${m ? ` · ${m.destruccion}% vs ${m.destruccionRival}%` : ''}</div></div>
+          <div class="der">${info ? `<span class="${info.clase}">${info.icono} ${info.texto}</span><br>${m.estrellas}★ a ${m.estrellasRival}★`
+            : `<span class="gris">${suma(w.jugadores, j => j.estrellas)}★<br>sin marcador</span>`}</div></div></summary>
+          ${detalleGuerra(w)}</details>`;
+      }).join('') +
+      `<div class="nota">Algunas de las primeras guerras no tienen el marcador del rival.</div></div>`;
+    return html;
+  }
+
+  // Cada jugador de una guerra terminada: a quién atacó y cómo le fue defendiendo
+  function detalleGuerra(w) {
+    const flecha = (th, thRival) => thRival > th ? ' ⬆️' : thRival < th ? ' ⬇️' : '';
+    const ganadaNormal = w.tipo !== 'Liga' && w.marcador && w.marcador.resultado === 'victoria';
+    return '<div class="ataques">' + w.jugadores.map(j => {
+      const ataques = (j.detalle || []).map(([pos, th, estrellas, destruccion]) =>
+        `→ #${pos} TH${th}${flecha(j.th, th)} ${'★'.repeat(estrellas)}${'☆'.repeat(3 - estrellas)} ${destruccion}%`);
+      const faltan = j.disponibles - j.usados;
+      const justificado = ganadaNormal && j.usados > 0 && faltan > 0;
+      const lineaAtaques = ataques.length ? ataques.join(' · ') + (faltan <= 0 ? ''
+          : justificado ? ` · <span class="gris">${faltan} sin usar (se ganó: no cuenta)</span>` : ` · <span class="rojo">❌ ${faltan} sin usar</span>`)
+        : '<span class="rojo">❌ No atacó</span>';
+      const defensa = j.vecesAtacado == null ? '' : j.vecesAtacado === 0 ? '🛡️ no lo atacaron'
+        : `🛡️ le sacaron ${j.estrellasRecibidas}★ (${j.destruccionRecibida}%) en ${j.vecesAtacado} ataque${j.vecesAtacado > 1 ? 's' : ''}`;
+      return fila(j.tag, `<div class="nombre"><span class="pos">${j.pos}.</span>${esc(j.nombre)} <span class="gris">· TH${j.th}</span></div>
+        <div class="det">${lineaAtaques}</div>${defensa ? `<div class="det">${defensa}</div>` : ''}`,
+        `${j.estrellas}★`, j.usados < j.disponibles && !justificado ? 'rojo' : 'oro');
+    }).join('') + '<div class="nota">⬆️ atacó a un TH más alto · ⬇️ a uno más bajo' +
+      (ganadaNormal ? '<br>Se ganó la guerra: si alguien usó 1 de sus 2 ataques, el que le faltó no se le cuenta.' : '') + '</div></div>';
+  }
+
+  // Compara nuestra alineación con la del rival: cuántas bases de cada TH tiene cada uno y el "espejo" de cada posición
+  function tarjetaEnfrentamiento(w) {
+    const r = (D.rivales || []).find(x => x.rival === w.rival && x.inicio === w.inicio);
+    if (!r || !r.miembros.length) return '';
+    const contar = lista => lista.reduce((c, th) => { c[th] = (c[th] || 0) + 1; return c; }, {});
+    const nuestros = contar(w.jugadores.map(j => j.th));
+    const suyos = contar(r.miembros.map(m => m[1]));
+    const ths = [...new Set([...Object.keys(nuestros), ...Object.keys(suyos)].map(Number))].sort((a, b) => b - a);
+    const promedio = lista => (suma(lista, x => x) / lista.length).toFixed(1);
+
+    let html = `<div class="card"><h2>🆚 Enfrentamiento</h2>
+      <div class="sub">${r.insignia ? `<img class="insignia" src="${esc(r.insignia)}" alt="">` : ''}${esc(r.rival)} · nivel ${r.nivel} · ${w.jugadores.length} contra ${r.miembros.length}</div>
+      <div class="stats">
+        <div class="stat"><b>TH${promedio(w.jugadores.map(j => j.th))}</b><span>promedio nuestro</span></div>
+        <div class="stat"><b>TH${promedio(r.miembros.map(m => m[1]))}</b><span>promedio rival</span></div>
+      </div>
+      <table class="tabla-th"><tr><th>TH</th><th>Nosotros</th><th>Rival</th></tr>${ths.map(th => {
+        const a = nuestros[th] || 0, b = suyos[th] || 0;
+        // El que tiene más bases de ese TH va en verde y el que tiene menos en rojo; si empatan, sin color
+        const nuestro = a > b ? 'verde' : a < b ? 'rojo' : '';
+        const suyo = b > a ? 'verde' : b < a ? 'rojo' : '';
+        return `<tr><td>TH${th}</td><td class="${nuestro}">${a || '—'}</td><td class="${suyo}">${b || '—'}</td></tr>`;
+      }).join('')}</table>
+      <div class="nota">En cada TH, en verde el que tiene más bases y en rojo el que tiene menos.</div>`;
+
+    const espejo = new Map(r.miembros.map(m => [m[0], m]));
+    html += `<details><summary>Posición por posición</summary>` +
+      w.jugadores.slice().sort((a, b) => a.pos - b.pos).map(j => {
+        const m = espejo.get(j.pos);
+        const dif = m ? m[1] - j.th : 0;
+        const der = !m ? '' : dif > 0 ? `<span class="rojo">+${dif} TH</span>` : dif < 0 ? `<span class="verde">${dif} TH</span>` : '<span class="gris">mismo TH</span>';
+        return fila(j.tag, `<div class="nombre"><span class="pos">${j.pos}.</span>${esc(j.nombre)} <span class="gris">· TH${j.th}</span></div>
+          <div class="det">espejo: ${m ? `${esc(m[2])} · TH${m[1]}` : '—'}</div>`, der);
+      }).join('') +
+      '<div class="nota">+ el rival en tu misma posición tiene un TH más alto · − tiene uno más bajo</div></details></div>';
+    return html;
+  }
+
+  // Ataques por TH: enlaces a los videos más recientes de YouTube (así siempre están al día con el juego)
+  function tarjetaEstrategias(ths) {
+    if (!ths.length) return '';
+    const anio = new Date().getFullYear();
+    return `<div class="card"><h2>📚 Ataques por TH</h2>
+      <div class="nota">Abre en YouTube los ataques de guerra más recientes para cada TH. Así siempre están al día con los últimos cambios del juego.</div>
+      <div class="enlaces">${ths.map(th =>
+        `<a class="chip-enlace" target="_blank" href="${URL_YOUTUBE + encodeURIComponent(`mejores ataques TH${th} guerra clash of clans ${anio}`)}">▶️ TH${th}</a>`).join('')}</div></div>`;
+  }
+
+  // Acceso directo desde la pestaña Guerra a las bases de guerra de cada TH en juego
+  function tarjetaIrABases(ths) {
+    const validos = ths.filter(th => th >= TH_MINIMO);
+    if (!validos.length) return '';
+    return `<div class="card"><h2>🏠 Bases para la guerra</h2>
+      <div class="nota">Bases de guerra recomendadas para cada TH. Toca uno para verlas en la pestaña Bases.</div>
+      <div class="enlaces">${validos.map(th =>
+        `<button class="chip-enlace" data-ir-bases="${th}">🏠 TH${th}</button>`).join('')}</div></div>`;
+  }
+
+  // ─── Pestaña Bases ───
+  // Bases que los líderes guardan en la hoja "Bases", desde TH6 (el mínimo para entrar al clan),
+  // con filtros por TH y por tipo y un botón que abre el juego para copiar la base.
+  const TH_MINIMO = 6;
+  const TIPOS_BASE = { guerra: '⚔️ Guerra / Liga', clasificatorias: '🏆 Clasificatorias', farmeo: '💰 Farmeo' };
+  let thBases = 'todos', tipoBases = 'todos';
+
+  // El tipo se escribe a mano en la hoja, así que se interpreta con flexibilidad
+  function claseBase(tipo) {
+    const t = String(tipo).toLowerCase();
+    if (/guerra|liga|cwl|war/.test(t)) return 'guerra';
+    if (/clasif|rank|leyenda|legend|trofe/.test(t)) return 'clasificatorias';
+    if (/farm|recurs/.test(t)) return 'farmeo';
+    return 'otra';
+  }
+
+  const basesNormalizadas = () => (D.bases || []).filter(b => b.th >= TH_MINIMO)
+    .map(b => Object.assign({}, b, { clase: claseBase(b.tipo) }));
+
+  function pintarBases() {
+    const bases = basesNormalizadas();
+    const maxTH = Math.max(18, ...bases.map(b => b.th), ...D.miembros.map(m => m.th));
+    const ths = Array.from({ length: maxTH - TH_MINIMO + 1 }, (_, i) => maxTH - i);
+    const pasaTH = b => thBases === 'todos' || b.th === thBases;
+    const pasaTipo = b => tipoBases === 'todos' || b.clase === tipoBases;
+    const visibles = bases.filter(b => pasaTH(b) && pasaTipo(b))
+      .sort((a, b) => b.th - a.th || a.clase.localeCompare(b.clase) || a.nombre.localeCompare(b.nombre));
+    const anio = new Date().getFullYear();
+    // Los botones de TH van sin contador (se confundía "TH18 3" con "TH183"); "Todos" y los tipos sí lo llevan
+    const chip = (atributo, valor, texto, cantidad, activo) =>
+      `<button ${atributo}="${valor}" class="${activo ? 'on' : ''}">${texto}${cantidad == null ? '' : ` <span>${cantidad}</span>`}</button>`;
+
+    let html = `<div class="card"><h2>🏠 Bases</h2>
+      <div class="nota">Bases elegidas por los líderes, desde TH${TH_MINIMO}. "Copiar en el juego" abre Clash of Clans con la base lista para guardarla en tu aldea.</div>
+      <div class="filtros">${chip('data-th-base', 'todos', 'Todos', bases.filter(pasaTipo).length, thBases === 'todos')}${
+        ths.map(th => chip('data-th-base', th, `TH${th}`, null, thBases === th)).join('')}</div>
+      <div class="filtros">${chip('data-tipo-base', 'todos', 'Todos los tipos', bases.filter(pasaTH).length, tipoBases === 'todos')}${
+        Object.keys(TIPOS_BASE).map(k => chip('data-tipo-base', k, TIPOS_BASE[k], bases.filter(b => b.clase === k && pasaTH(b)).length, tipoBases === k)).join('')}</div></div>`;
+
+    html += visibles.length
+      ? `<div class="bases-grid">${visibles.map(b => `<div class="base">
+          ${b.imagen ? `<img src="${esc(b.imagen)}" alt="Base TH${b.th}" loading="lazy">` : `<div class="base-sin-foto">TH${b.th}</div>`}
+          <div class="base-info">
+            <div><span class="chip">TH${b.th}</span><span class="chip">${TIPOS_BASE[b.clase] || esc(b.tipo)}</span></div>
+            <div class="nombre">${esc(b.nombre || 'Base')}</div>
+            ${b.notas ? `<div class="det">${/catapulta|cazah|vela/i.test(b.notas) ? '🛠️ Defensa artesanal: ' : ''}${esc(b.notas)}</div>` : ''}
+            <a class="boton" target="_blank" href="${esc(b.link)}">📋 Copiar en el juego</a>
+          </div></div>`).join('')}</div>`
+      : `<div class="card"><div class="vacio">Todavía no hay bases para este filtro.</div></div>`;
+
+    const thBusqueda = thBases === 'todos' ? '' : `TH${thBases} `;
+    html += `<div class="card"><h2>🔎 Buscar más bases</h2>
+      <div class="nota">¿No encuentras la que buscas? En estas páginas hay muchas más bases, con su botón para copiarlas en el juego.</div>
+      <div class="enlaces">
+        <a class="chip-enlace" target="_blank" href="${URL_CLASHLOOT}">ClashLoot · guerra y liga</a>
+        <a class="chip-enlace" target="_blank" href="${URL_GOOGLE + encodeURIComponent(`base ${thBusqueda}clash of clans ${anio} link`)}">Google ${thBusqueda}</a>
+      </div></div>`;
+
+    $('bases').innerHTML = html;
+  }
+
+  function irABases(th) {
+    if (perfilAbierto) cerrarPerfil();
+    thBases = th;
+    tipoBases = 'guerra';
+    pintarBases();
+    mostrarPestana('bases');
+    window.scrollTo(0, 0);
+  }
+
+  // ─── Recomendaciones de alineación ───
+  const miembro = tag => D.miembros.find(m => m.tag === tag);
+
+  // Rondas de liga terminadas de esta temporada en que el jugador estuvo en la alineación
+  function registroLiga(tag, temporada) {
+    const rondas = ((D.historial || {})[tag] || [])
+      .filter(x => x.tipo === 'Liga' && x.temporada === temporada && x.estado === 'Terminada');
+    const usados = suma(rondas, x => Math.min(x.usados, x.disponibles));
+    return { rondas: rondas.length, usados, perdidos: rondas.length - usados, estrellas: suma(rondas, x => x.estrellas) };
+  }
+
+  /**
+   * Liga en preparación: revisa a los de la alineación y propone reemplazos entre los inscritos fuera de la ronda.
+   *  - ❌ Sacar: atacó en menos de la mitad de sus rondas, lleva 7+ días inactivo o se fue del clan.
+   *  - ⚠️ Evaluar: falló alguna ronda pero atacó en la mitad o más, o lleva 3 a 6 días inactivo.
+   * El reemplazo siempre tiene mejor registro que el que sale. "Meter" si es ideal (sin fallos, activo, TH parecido);
+   * si no, "Alternativa" mostrando sus avisos.
+   */
+  function recomendacionLiga(w) {
+    const enRonda = new Set(w.jugadores.map(j => j.tag));
+    const plural = n => `ronda${n > 1 ? 's' : ''}`;
+
+    const riesgos = w.jugadores.map(j => {
+      const r = registroLiga(j.tag, w.temporada), m = miembro(j.tag), motivos = [];
+      let grave = false;
+      if (!m) { motivos.push('Ya no está en el clan'); grave = true; }
+      if (r.perdidos) {
+        if (r.usados / r.rondas < 0.5) { motivos.push(`No atacó en ${r.perdidos} de ${r.rondas} ${plural(r.rondas)}`); grave = true; }
+        else motivos.push(`Atacó en ${r.usados} de ${r.rondas} ${plural(r.rondas)}`);
+      }
+      if (m && m.dias >= 3) {
+        motivos.push(`${m.dias >= 7 ? '🔴' : '🟡'} ${diasTxt(m)} días sin actividad`);
+        if (m.dias >= 7) grave = true;
+      }
+      return { j, r, motivos, grave };
+    }).filter(x => x.motivos.length)
+      .sort((a, b) => b.grave - a.grave || b.r.perdidos - a.r.perdidos || b.j.th - a.j.th);
+
+    // Posibles reemplazos: inscritos en la liga (o que jugaron alguna ronda) que no están en esta ronda
+    const posibles = new Map();
+    if (D.rosterLiga && D.rosterLiga.temporada === w.temporada) D.rosterLiga.miembros.forEach(m => posibles.set(m.tag, m));
+    Object.keys(D.historial || {}).forEach(tag => {
+      const x = D.historial[tag].find(h => h.tipo === 'Liga' && h.temporada === w.temporada);
+      if (x && !posibles.has(tag)) posibles.set(tag, { tag, nombre: x.nombre, th: x.th });
+    });
+    // Banca: inscritos que siguen en el clan y no están en esta ronda
+    const banca = [...posibles.values()]
+      .filter(c => !enRonda.has(c.tag) && miembro(c.tag))
+      .map(c => {
+        const m = miembro(c.tag);
+        return { tag: c.tag, nombre: m.nombre, th: m.th, m, r: registroLiga(c.tag, w.temporada) };
+      });
+    // Cada candidato se evalúa en dos criterios, cada uno verde / amarillo / rojo:
+    //  - Ataques: ✅ atacó en todas · ⚠️ falló pero atacó en la mitad o más (o no ha jugado) · 🚨 atacó en menos de la mitad
+    //  - Actividad: 🟢 menos de 3 días · 🟡 3 a 6 días (o sin datos) · 🔴 7 días o más
+    const criterioAtaques = c => {
+      const { rondas, usados, perdidos } = c.r;
+      if (!rondas) return { clase: 'amarillo', texto: '⚪ Sin rondas jugadas esta liga' };
+      if (!perdidos) return { clase: 'verde', texto: '✅ Atacó en todas sus rondas' };
+      const texto = `No atacó en ${perdidos} de ${rondas} ${plural(rondas)}`;
+      return usados / rondas >= 0.5 ? { clase: 'amarillo', texto: '⚠️ ' + texto } : { clase: 'rojo', texto: '🚨 ' + texto };
+    };
+    const criterioActividad = c => {
+      const d = c.m.dias;
+      if (actividadSinDatos(c.m)) return { clase: 'amarillo', texto: '⚪ Actividad sin datos' };
+      if (d >= 7) return { clase: 'rojo', texto: `🔴 ${diasTxt(c.m)} días sin actividad` };
+      if (d >= 3) return { clase: 'amarillo', texto: `🟡 ${diasTxt(c.m)} días sin actividad` };
+      return { clase: 'verde', texto: '🟢 Activo' };
+    };
+    // Preferencia de guerra que el jugador eligió en el juego (informativa, no cambia la recomendación)
+    const criterioPreferencia = c => c.m.preferencia === 'Dentro' ? { clase: 'verde', texto: '⚔️ Pref. dentro' }
+      : c.m.preferencia === 'Fuera' ? { clase: 'rojo', texto: '🚫 Pref. fuera' }
+      : { clase: 'gris', texto: '❔ Pref. sin datos' };
+    // Recomendación: 2 verdes → dentro · 1 amarillo y 1 rojo, o 2 rojos → fuera · cualquier otra combinación → evaluar
+    const veredicto = c => {
+      const clases = [criterioAtaques(c).clase, criterioActividad(c).clase];
+      const verdes = clases.filter(x => x === 'verde').length, rojos = clases.filter(x => x === 'rojo').length;
+      if (verdes === 2) return { clase: 'verde', icono: '🟢', texto: 'dentro' };
+      if (rojos && !verdes) return { clase: 'rojo', icono: '🔴', texto: 'fuera' };
+      return { clase: 'amarillo', icono: '🟡', texto: 'evaluar' };
+    };
+    const perfecto = c => veredicto(c).clase === 'verde';
+
+    // Puntaje para comparar registros: % de ataques en la liga (0.75 si no ha jugado), menos castigo por inactividad
+    const puntaje = (r, m) => (r.rondas ? r.usados / r.rondas : 0.75) -
+      (!m ? 1 : m.dias >= 7 ? 0.5 : m.dias >= 3 ? 0.25 : 0);
+
+    // Para cada jugador a cambiar, el mejor de la banca con MEJOR registro que él (nadie queda descartado de entrada):
+    // primero los de TH parecido (±2), luego mejor puntaje, TH más cercano y más estrellas
+    const cercano = (c, x) => Math.abs(c.th - x.j.th) <= 2;
+    const elegidos = new Set();
+    riesgos.forEach(x => {
+      const minimo = puntaje(x.r, miembro(x.j.tag));
+      x.reemplazo = banca
+        .filter(c => !elegidos.has(c.tag) && puntaje(c.r, c.m) > minimo)
+        .sort((a, b) => cercano(b, x) - cercano(a, x) || puntaje(b.r, b.m) - puntaje(a.r, a.m) ||
+          Math.abs(a.th - x.j.th) - Math.abs(b.th - x.j.th) || b.r.estrellas - a.r.estrellas || b.th - a.th)[0] || null;
+      if (x.reemplazo) elegidos.add(x.reemplazo.tag);
+    });
+    // Los que no tienen a nadie mejor reciben igual la mejor opción que quede libre, aunque tenga peor registro
+    riesgos.forEach(x => {
+      if (x.reemplazo) return;
+      x.peor = banca
+        .filter(c => !elegidos.has(c.tag))
+        .sort((a, b) => cercano(b, x) - cercano(a, x) || puntaje(b.r, b.m) - puntaje(a.r, a.m) ||
+          Math.abs(a.th - x.j.th) - Math.abs(b.th - x.j.th) || b.r.estrellas - a.r.estrellas || b.th - a.th)[0] || null;
+      if (x.peor) elegidos.add(x.peor.tag);
+    });
+
+    // Nombre, registro en la liga, los dos criterios y la recomendación final
+    const detalleCandidato = c => {
+      const v = veredicto(c);
+      const registro = c.r.rondas ? `${c.r.usados}/${c.r.rondas} ataques · ${c.r.estrellas}★ esta liga` : 'Sin rondas jugadas esta liga';
+      const criterios = [criterioAtaques(c), criterioActividad(c), criterioPreferencia(c)]
+        .map(x => `<span class="${x.clase}">${x.texto}</span>`).join(' · ');
+      return `<div class="nombre">${v.icono} ${esc(c.nombre)} <span class="gris">· TH${c.th}</span></div>
+        <div class="det">${registro}</div>
+        <div class="det">${criterios}</div>
+        <div class="det"><span class="${v.clase}">${v.icono} Recomendación: ${v.texto}</span></div>`;
+    };
+    const candidatoHtml = (c, clase, etiqueta, claseEtiqueta) =>
+      `<div class="entra ${clase}">` + fila(c.tag, detalleCandidato(c), etiqueta, claseEtiqueta) + `</div>`;
+    const etiquetaChica = (titulo, detalle) => `${titulo}<br><span class="gris" style="font-weight:400;font-size:12px">${detalle}</span>`;
+
+    let html = `<div class="card"><h2>🔄 Cambios recomendados</h2>
+      <div class="nota">Se puede cambiar la alineación de esta ronda hasta que empiece la batalla. Toca un nombre para ver su perfil.</div>
+      <div class="nota"><span class="rojo">❌ Sacar</span>: atacó en menos de la mitad de sus rondas, lleva 7+ días inactivo o se fue.<br>
+        <span class="amarillo">⚠️ Evaluar</span>: falló alguna ronda pero atacó en la mitad o más, o lleva 3 a 6 días inactivo.</div>`;
+    if (!riesgos.length) {
+      return html + `<div class="vacio verde">✅ La alineación se ve bien: todos atacaron en sus rondas anteriores y están activos.</div>` +
+        listaBanca() + '</div>';
+    }
+    html += riesgos.map(x => {
+      const clase = x.grave ? 'rojo' : 'amarillo';
+      let par = `<div class="par">` + fila(x.j.tag,
+        `<div class="nombre">${x.grave ? '❌' : '⚠️'} ${esc(x.j.nombre)} <span class="gris">· TH${x.j.th}</span></div>
+         <div class="det ${clase}">${x.motivos.join(' · ')}</div>`,
+        x.grave ? 'Sacar' : 'Evaluar', clase);
+      const c = x.reemplazo;
+      if (!c) {
+        par += `<div class="sin-cambio">Sin inscritos libres con mejor registro que este jugador.</div>`;
+        if (x.peor) {
+          par += `<div class="sin-cambio">Opción con peor registro:</div>`;
+          par += candidatoHtml(x.peor, 'peor', etiquetaChica('Último recurso', 'peor registro'), 'rojo');
+        } else {
+          par += `<div class="sin-cambio">${banca.length
+            ? 'Tampoco con peor registro: los inscritos libres ya se propusieron en los cambios de arriba.'
+            : 'Tampoco con peor registro: no hay inscritos libres fuera de esta ronda.'}</div>`;
+        }
+      } else if (perfecto(c) && cercano(c, x)) {
+        par += candidatoHtml(c, '', 'Meter', 'verde');
+      } else {
+        const peros = [!cercano(c, x) && 'TH distinto', !perfecto(c) && 'revisar criterios'].filter(Boolean).join(' · ');
+        par += candidatoHtml(c, 'alt', etiquetaChica('Alternativa', peros), 'amarillo');
+      }
+      return par + `</div>`;
+    }).join('');
+    return html + listaBanca() + '</div>';
+
+    // Todos los inscritos fuera de esta ronda, para revisar las opciones a mano
+    function listaBanca() {
+      const tieneRoster = D.rosterLiga && D.rosterLiga.temporada === w.temporada;
+      const motivoParcial = !D.rosterLiga
+        ? 'Puede faltar alguien: por ahora solo aparecen los que ya jugaron alguna ronda.'
+        : 'Puede faltar alguien: la lista de inscritos de esta liga todavía se está cargando.';
+      if (!banca.length) {
+        return `<div class="nota">${tieneRoster ? 'No hay más inscritos en el clan fuera de esta ronda.' : motivoParcial}</div>`;
+      }
+      const orden = banca.slice().sort((a, b) => puntaje(b.r, b.m) - puntaje(a.r, a.m) || b.th - a.th);
+      return `<details><summary>Inscritos fuera de esta ronda (${banca.length})</summary>` +
+        orden.map(c => fila(c.tag, detalleCandidato(c), '›', 'gris')).join('') +
+        (tieneRoster ? '' : `<div class="nota">${motivoParcial}</div>`) +
+        '</details>';
+    }
+  }
+
+  /**
+   * Guerra normal: quiénes no usaron todos sus ataques en la última guerra normal.
+   * Con una guerra en preparación revisa su alineación; sin guerra, sirve para la próxima búsqueda.
+   */
+  function avisoGuerraAnterior(w) {
+    const u = D.ultimaNormal;
+    if (!u) return '';
+    const enAlineacion = w ? new Set(w.jugadores.map(j => j.tag)) : null;
+    const fallaron = u.jugadores
+      .filter(j => j.usados < j.disponibles && miembro(j.tag) && (!enAlineacion || enAlineacion.has(j.tag)))
+      .sort((a, b) => a.usados - b.usados || a.pos - b.pos);
+
+    const titulo = w ? '⚠️ No atacaron en la guerra anterior' : '📋 Antes de buscar la próxima guerra';
+    let html = `<div class="card"><h2>${titulo}</h2><div class="nota">Según la última guerra, vs ${esc(u.rival)} (${fecha(u.fin)}).</div>`;
+    if (!fallaron.length) {
+      return html + `<div class="vacio verde">✅ ${w ? 'Todos los de esta alineación' : 'Todos'} usaron sus ataques en esa guerra.</div></div>`;
+    }
+    html += w
+      ? `<div class="nota">En guerras normales la alineación no se puede cambiar durante la preparación. Tenlo en cuenta para la próxima búsqueda.</div>`
+      : `<div class="nota">Recomendación: no incluirlos en la próxima guerra.</div>`;
+    html += fallaron.map(j => fila(j.tag,
+      `<div class="nombre">${j.usados ? '⚠️' : '❌'} ${esc(j.nombre)} <span class="gris">· TH${j.th}</span></div>`,
+      `${j.usados}/${j.disponibles}`, 'rojo')).join('');
+    return html + '</div>';
+  }
+
+  function actualizarCuentas() {
+    document.querySelectorAll('.cuenta').forEach(el => {
+      el.textContent = `${el.dataset.txt} ${duracion(Number(el.dataset.t) - Date.now())}`;
+    });
+  }
+
+  // ─── Pestaña Liga ───
+  // Dos vistas, igual que Guerra: la liga actual (o la última) y el historial de temporadas
+  let vistaLiga = 'actual';
+  let temporadaHistorial = null;
+
+  function pintarLiga() {
+    const selector = `<div class="segmentado">
+      <button data-vista-liga="actual" class="${vistaLiga === 'actual' ? 'on' : ''}">🏆 Actual</button>
+      <button data-vista-liga="historial" class="${vistaLiga === 'historial' ? 'on' : ''}">📚 Historial</button>
+      <button data-vista-liga="alineacion" class="${vistaLiga === 'alineacion' ? 'on' : ''}">📋 Alineación</button></div>`;
+    $('liga').innerHTML = selector + (vistaLiga === 'historial' ? '' : tarjetaProximaLiga()) +
+      (vistaLiga === 'actual' ? htmlLigaActual() : vistaLiga === 'historial' ? htmlHistorialLigas() : htmlAlineacionLiga());
+    actualizarCuentas();
+    if ($('temporadaLiga')) {
+      $('temporadaLiga').addEventListener('change', e => { temporadaHistorial = e.target.value; pintarLiga(); });
+    }
+    marcarSeleccion();
+  }
+
+  // ─── Cuenta regresiva para la liga ───
+  // La liga empieza el 1 de cada mes con dos días de inscripción; luego vienen 7 rondas, una por día.
+  // Si la liga de este mes todavía se está jugando, se muestra eso en vez de la cuenta regresiva.
+  function tarjetaProximaLiga() {
+    const ahora = new Date();
+    const mesActual = claveMes(ahora.getTime());
+    const L = D.liga;
+    const deEsteMes = L && String(L.temporada).startsWith(mesActual);
+    const enJuego = deEsteMes && L.rondas.some(r => r.estado !== 'Terminada');
+    if (enJuego) {
+      const jugadas = L.rondas.filter(r => r.estado === 'Terminada').length;
+      return `<div class="card"><div class="actividad verde" style="margin-top:0"><div class="icono">🏆</div>
+        <div><b class="verde">¡La liga de ${nombreMes(mesActual).split(' ')[0]} se está jugando!</b><span>${jugadas} de 7 rondas terminadas</span></div></div></div>`;
+    }
+    // Días 1 y 2 sin liga registrada todavía: la inscripción está abierta
+    if (!deEsteMes && ahora.getDate() <= 2) {
+      const cierre = new Date(ahora.getFullYear(), ahora.getMonth(), 3).getTime();
+      return `<div class="card"><div class="actividad amarillo" style="margin-top:0"><div class="icono">🖊️</div>
+        <div><b class="amarillo">¡La inscripción para la liga está abierta!</b><span class="cuenta" data-t="${cierre}" data-txt="Cierra en aprox."></span></div></div></div>`;
+    }
+    const proxima = new Date(ahora.getFullYear(), ahora.getMonth() + 1, 1);
+    const mes = nombreMes(claveMes(proxima.getTime())).split(' ')[0];
+    return `<div class="card"><div class="actividad gris" style="margin-top:0"><div class="icono">⏰</div>
+      <div><b>Próxima liga: ${mes}</b>
+        <span><span class="cuenta" data-t="${proxima.getTime()}" data-txt="La inscripción abre en"></span> (el 1 de ${mes}).</span></div></div>
+      <div class="nota">La hora exacta la define el juego y puede variar unas horas.</div></div>`;
+  }
+
+  // ─── Alineación sugerida para la próxima liga ───
+  // Cada miembro se evalúa en ataques (participación en guerras y liga registradas) y actividad, igual que los cambios
+  // recomendados de cada ronda: 2 verdes → dentro · algún rojo sin verdes → fuera · el resto → evaluar.
+  // Entran primero los "dentro" de mayor TH; si faltan, los "evaluar" con mejor participación.
+  // La preferencia de guerra del juego se muestra pero no cuenta.
+  let tamanoAlineacion = null;
+
+  function htmlAlineacionLiga() {
+    if (!tamanoAlineacion) {
+      const ultima = D.liga && D.liga.rondas && D.liga.rondas[0];
+      tamanoAlineacion = ultima && ultima.total > 15 ? 30 : 15;
+    }
+    const pct = x => x.participacion == null ? null : Math.round(x.participacion * 100);
+    const evaluar = x => {
+      const p = pct(x);
+      const ataques = p == null ? { clase: 'amarillo', texto: '⚪ sin guerras aún' }
+        : { clase: colorParticipacion(p), texto: `⚔️ ${p}% de ataques usados` };
+      const d = x.m.dias;
+      const actividad = actividadSinDatos(x.m) ? { clase: 'amarillo', texto: '⚪ actividad sin datos' }
+        : d >= 7 ? { clase: 'rojo', texto: `🔴 ${diasTxt(x.m)} días sin actividad` }
+        : d >= 3 ? { clase: 'amarillo', texto: `🟡 ${diasTxt(x.m)} días sin actividad` }
+        : { clase: 'verde', texto: '🟢 activo' };
+      const clases = [ataques.clase, actividad.clase];
+      const verdes = clases.filter(c => c === 'verde').length, rojos = clases.filter(c => c === 'rojo').length;
+      const veredicto = verdes === 2 ? 'dentro' : rojos && !verdes ? 'fuera' : 'evaluar';
+      return { x, p, ataques, actividad, veredicto };
+    };
+    const todos = D.miembros.map(resumenMiembro).map(evaluar);
+    const porFuerza = (a, b) => b.x.m.th - a.x.m.th || (b.p || 0) - (a.p || 0);
+    const porRegistro = (a, b) => (b.p == null ? 50 : b.p) - (a.p == null ? 50 : a.p) || b.x.m.th - a.x.m.th;
+    const dentro = todos.filter(e => e.veredicto === 'dentro').sort(porFuerza);
+    const evaluarL = todos.filter(e => e.veredicto === 'evaluar').sort(porRegistro);
+    const elegidos = [...dentro, ...evaluarL].slice(0, tamanoAlineacion).sort(porFuerza);
+    const suplentes = [...dentro, ...evaluarL].filter(e => !elegidos.includes(e));
+    const fuera = todos.filter(e => e.veredicto === 'fuera').sort(porRegistro);
+
+    const filaAl = (e, i) => fila(e.x.m.tag,
+      `<div class="nombre">${i != null ? `<span class="pos">${i + 1}.</span>` : ''}${esc(e.x.m.nombre)} <span class="gris">· TH${e.x.m.th}</span></div>
+       <div class="det"><span class="${e.ataques.clase}">${e.ataques.texto}</span> · <span class="${e.actividad.clase}">${e.actividad.texto}</span>${
+         e.x.m.preferencia === 'Fuera' ? ' · <span class="rojo">🚫 pref. fuera</span>' : ''}</div>
+       ${esSecundaria(e.x.m.tag) ? `<div class="det"><span class="oro">${textoMulticuenta(e.x.m.tag)}</span></div>` : ''}`,
+      e.veredicto === 'dentro' ? '🟢' : e.veredicto === 'evaluar' ? '🟡' : '🔴');
+    const ths = elegidos.reduce((c, e) => { c[e.x.m.th] = (c[e.x.m.th] || 0) + 1; return c; }, {});
+    const texto = [`🏆 Alineación sugerida para la liga (${elegidos.length})`, ...elegidos.map((e, i) => `${i + 1}. ${e.x.m.nombre} (TH${e.x.m.th})`)].join('\n');
+
+    return `<div class="card"><h2>📋 Alineación sugerida</h2>
+      <div class="nota">Una propuesta para la próxima liga según cómo atacó cada uno en las guerras y ligas anteriores y su actividad.
+        🟢 ataques y actividad al día · 🟡 a revisar · 🔴 no recomendado. Entre los 🟢, primero los de TH más alto.</div>
+      <div class="segmentado" style="margin:12px 0 0">
+        <button data-tamano-alineacion="15" class="${tamanoAlineacion === 15 ? 'on' : ''}">15 jugadores</button>
+        <button data-tamano-alineacion="30" class="${tamanoAlineacion === 30 ? 'on' : ''}">30 jugadores</button></div>
+      <div class="stats">
+        <div class="stat"><b class="verde">${elegidos.filter(e => e.veredicto === 'dentro').length}</b><span>🟢 al día</span></div>
+        <div class="stat"><b class="amarillo">${elegidos.filter(e => e.veredicto === 'evaluar').length}</b><span>🟡 a revisar</span></div>
+        <div class="stat"><b>TH${elegidos.length ? (suma(elegidos, e => e.x.m.th) / elegidos.length).toFixed(1) : '—'}</b><span>promedio</span></div>
+      </div>
+      <div class="nota">Por TH: ${Object.keys(ths).sort((a, b) => b - a).map(th => `TH${th} ×${ths[th]}`).join(' · ')}</div>` +
+      (elegidos.length < tamanoAlineacion ? `<div class="nota"><span class="amarillo">Solo hay ${elegidos.length} jugadores 🟢 o 🟡 para ${tamanoAlineacion} cupos.</span></div>` : '') +
+      cuadro(elegidos.map(filaAl).join(''), elegidos.length) +
+      `<button class="boton sec" data-copiar="${esc(texto)}">📋 Copiar alineación</button></div>` +
+      `<div class="card"><details class="gestion" style="border:0;margin:0;padding:0"><summary><b>🔄 Suplentes</b> <span class="gris">(${suplentes.length})</span></summary>
+        <div class="nota">Quedaron fuera por cupo. Ordenados por cómo atacaron.</div>${suplentes.length ? cuadro(suplentes.map(e => filaAl(e)).join(''), suplentes.length) : '<div class="vacio">Nadie.</div>'}</details>
+      <details class="gestion"><summary><b>🔴 No recomendados</b> <span class="gris">(${fuera.length})</span></summary>
+        <div class="nota">Pocos ataques usados o muchos días sin actividad.</div>${fuera.length ? cuadro(fuera.map(e => filaAl(e)).join(''), fuera.length) : '<div class="vacio">Nadie.</div>'}</details></div>`;
+  }
+
+  function htmlRankingLiga(tabla) {
+    return `<div class="card"><h2>🏅 Ranking del clan</h2><div class="nota">Ordenado por estrellas. Sirve para repartir las medallas extra. Toca un nombre para ver su perfil.</div>` +
+      cuadro(tabla.map((t, i) => fila(t.tag,
+        `<div class="nombre"><span class="pos">${i + 1}.</span>${esc(t.nombre)}</div>
+         <div class="det">TH${t.th} · ${t.ataques}/${t.rondas} ataques${t.ataques ? ` · ${Math.round(t.destruccion / t.ataques)}% prom.` : ''}${t.perdidos ? ` · <span class="rojo">${t.perdidos} perdido${t.perdidos > 1 ? 's' : ''}</span>` : ''}</div>`,
+        `${t.estrellas}★`, 'oro')).join(''), tabla.length) + '</div>';
+  }
+
+  function htmlLigaActual() {
+    const L = D.liga;
+    if (!L) return `<div class="card"><div class="vacio">Todavía no hay ligas registradas.</div></div>`;
+    // Resultados y tabla del grupo (los calcula el servidor con todas las guerras del grupo)
+    const E = D.ligaEstado && D.ligaEstado.temporada === L.temporada ? D.ligaEstado : null;
+    const resultadoDe = i => E && E.rondas.find(r => r.ronda === i);
+    const RES = {
+      victoria: { icono: '🏆', clase: 'verde', texto: 'Victoria' },
+      derrota: { icono: '💀', clase: 'rojo', texto: 'Derrota' },
+      empate: { icono: '🤝', clase: 'amarillo', texto: 'Empate' },
+    };
+    const iconoRonda = (r, res) => r.estado === 'Preparación' ? '🕐' : r.estado === 'En curso' ? '⚔️'
+      : res && RES[res.resultado] ? RES[res.resultado].icono : '✅';
+
+    const perdidosTotal = suma(L.tabla, t => t.perdidos);
+    const terminadas = E ? E.rondas.filter(r => r.resultado) : [];
+    const victorias = terminadas.filter(r => r.resultado === 'victoria').length;
+    const derrotas = terminadas.filter(r => r.resultado === 'derrota').length;
+    const posicion = E ? E.tabla.findIndex(t => t.tag === D.clanTag) + 1 : 0;
+
+    let html = `<div class="card">
+      <span class="chip">🏆 Temporada ${esc(L.temporada)}</span>
+      <h2>Liga de Guerras de Clanes</h2>
+      <div class="rondas">${L.rondas.map((r, i) => {
+        const res = resultadoDe(i);
+        const clase = r.estado === 'En curso' ? 'vivo' : res && res.resultado ? res.resultado : '';
+        const marcador = r.estado === 'Preparación' ? '—' : res ? `${res.estrellas}-${res.estrellasRival}` : `${r.estrellas}★`;
+        return `<div class="ronda ${clase}">R${i + 1}<b>${iconoRonda(r, res)}</b>${marcador}<br>${r.estado === 'Preparación' ? '' : `${r.usados}/${r.total}`}</div>`;
+      }).join('')}</div>
+      <div class="stats">
+        ${posicion ? `<div class="stat"><b class="oro">${posicion}°<small>/${E.tabla.length}</small></b><span>posición</span></div>` : ''}
+        ${E ? `<div class="stat"><b><span class="verde">${victorias}</span>-<span class="rojo">${derrotas}</span></b><span>victorias-derrotas</span></div>` : ''}
+        <div class="stat"><b class="oro">${suma(L.rondas, r => r.estrellas)}★</b><span>estrellas</span></div>
+        <div class="stat"><b class="${perdidosTotal ? 'rojo' : 'verde'}">${perdidosTotal}</b><span>ataques perdidos</span></div>
+      </div></div>`;
+
+    if (E) {
+      // Resultado de cada ronda
+      html += `<div class="card"><h2>⚔️ Rondas</h2><div class="nota">Toca una ronda para ver cada ataque.</div>` + L.rondas.map((r, i) => {
+        const res = resultadoDe(i);
+        if (!res) return '';
+        const info = RES[res.resultado];
+        const derecha = r.estado === 'Preparación' ? '<span class="gris">🕐 Preparación</span>'
+          : `<span class="${info ? info.clase : 'gris'}">${info ? `${info.icono} ${info.texto}` : '⚔️ En curso'}</span><br>${res.estrellas}★ a ${res.estrellasRival}★`;
+        return `<details class="ronda-detalle"><summary><div class="fila"><div class="izq"><div class="nombre"><span class="pos">R${i + 1}</span>vs ${esc(res.rival)}</div>
+          <div class="det">${r.estado === 'Preparación' ? `${res.tamano} contra ${res.tamano}` :
+            `${res.ataques}/${res.tamano} ataques · ${res.destruccion}% vs ${res.destruccionRival}%`}</div></div>
+          <div class="der">${derecha}</div></div></summary>${detalleRonda(i, r.estado, L.temporada)}</details>`;
+      }).join('') + '</div>';
+
+      // Tabla de posiciones del grupo
+      html += `<div class="card"><h2>📊 Tabla del grupo</h2>
+        <div class="nota">Como en el juego: estrellas + 10 por cada victoria; si empatan, gana el de más destrucción.</div>` +
+        E.tabla.map((t, i) => {
+          const nuestro = t.tag === D.clanTag;
+          return `<div class="fila ${nuestro ? 'nuestro' : ''}"><div class="izq">
+            <div class="nombre"><span class="pos">${i + 1}.</span>${t.insignia ? `<img class="insignia" src="${esc(t.insignia)}" alt="">` : ''}${esc(t.nombre)}</div>
+            <div class="det"><span class="verde">${t.victorias}V</span> · <span class="rojo">${t.derrotas}D</span>${t.empates ? ` · ${t.empates}E` : ''} · ${t.destruccion}% destrucción</div></div>
+            <div class="der oro">${t.estrellas}★</div></div>`;
+        }).join('') + '</div>';
+    }
+
+    return html + htmlRankingLiga(L.tabla);
+  }
+
+  // Historial: todas las temporadas registradas y, de la elegida, sus rondas (con cada ataque) y su ranking
+  function htmlHistorialLigas() {
+    const temporadas = D.temporadasLiga || [];
+    if (!temporadas.length) return `<div class="card"><div class="vacio">Todavía no hay ligas registradas.</div></div>`;
+    if (!temporadas.some(t => t.temporada === temporadaHistorial)) temporadaHistorial = temporadas[0].temporada;
+    const T = temporadas.find(t => t.temporada === temporadaHistorial);
+    const actual = D.liga && D.liga.temporada;
+
+    let html = historialLigas(actual);
+    html += `<div class="card"><h2>🔎 Ver una temporada</h2>
+      <select class="selector" id="temporadaLiga">${temporadas.map(t =>
+        `<option value="${esc(t.temporada)}"${t.temporada === temporadaHistorial ? ' selected' : ''}>Temporada ${esc(t.temporada)}${t.temporada === actual ? ' (actual)' : ''}</option>`).join('')}</select></div>`;
+
+    html += `<div class="card"><h2>⚔️ Rondas</h2><div class="nota">Toca una ronda para ver cada ataque y la defensa de cada uno.</div>` +
+      T.rondas.map((w, i) => {
+        const m = w.marcador;
+        const info = m && RESULTADO[m.resultado];
+        const usados = suma(w.jugadores, j => Math.min(j.usados, j.disponibles));
+        const derecha = w.estado === 'Preparación' ? '<span class="gris">🕐 Preparación</span>'
+          : info ? `<span class="${info.clase}">${info.icono} ${info.texto}</span><br>${m.estrellas}★ a ${m.estrellasRival}★`
+          : `<span class="gris">${w.estado === 'En curso' ? '⚔️ En curso' : 'sin marcador'}</span><br>${suma(w.jugadores, j => j.estrellas)}★`;
+        return `<details class="ronda-detalle"><summary><div class="fila"><div class="izq">
+            <div class="nombre"><span class="pos">R${i + 1}</span>vs ${esc(w.rival)}</div>
+            <div class="det">${w.inicio ? fecha(w.inicio) + ' · ' : ''}${usados}/${w.jugadores.length} ataques${m ? ` · ${m.destruccion}% vs ${m.destruccionRival}%` : ''}</div></div>
+          <div class="der">${derecha}</div></div></summary>${detalleGuerra(w)}</details>`;
+      }).join('') + '</div>';
+
+    return html + htmlRankingLiga(T.tabla);
+  }
+
+  // Cada ataque de nuestra alineación en una ronda: quién atacó a quién (posición y TH), estrellas y destrucción
+  function detalleRonda(i, estado, temporada) {
+    const det = D.ligaDetalle && D.ligaDetalle[i];
+    if (!det || det.temporada !== temporada) return '<div class="nota">El detalle de esta ronda aparece en unos minutos.</div>';
+    return '<div class="ataques">' + det.ataques.map(([tag, nombre, pos, th, posRival, thRival, estrellas, destruccion]) => {
+      let destino, der, clase;
+      if (estrellas == null) {
+        destino = estado === 'Preparación' ? 'En la alineación' : estado === 'En curso' ? 'Todavía no ataca' : 'No atacó';
+        der = estado === 'Preparación' ? '🕐' : estado === 'En curso' ? '⏳' : '❌';
+        clase = estado === 'Terminada' ? 'rojo' : 'gris';
+      } else {
+        const flecha = thRival > th ? ' <span class="verde" title="Atacó a un TH más alto">⬆️</span>'
+          : thRival < th ? ' <span class="amarillo" title="Atacó a un TH más bajo">⬇️</span>' : '';
+        destino = `→ rival #${posRival} · TH${thRival}${flecha}`;
+        der = `${'★'.repeat(estrellas)}${'☆'.repeat(3 - estrellas)}<br><span class="gris" style="font-weight:400;font-size:12px">${destruccion}%</span>`;
+        clase = 'oro';
+      }
+      return fila(tag, `<div class="nombre"><span class="pos">${pos}.</span>${esc(nombre)} <span class="gris">· TH${th}</span></div>
+        <div class="det">${destino}</div>`, der, clase);
+    }).join('') + '<div class="nota">⬆️ atacó a un TH más alto · ⬇️ a uno más bajo</div></div>';
+  }
+
+  // Resumen de cada temporada de liga registrada, la actual primero
+  function historialLigas(actual) {
+    const lista = D.ligasHistorial || [];
+    if (!lista.length) return '';
+    return `<div class="card"><h2>📚 Ligas</h2><div class="nota">Cada temporada de liga registrada.</div>` + lista.map(t => {
+      const part = t.disponibles ? Math.round(t.usados / t.disponibles * 100) : null;
+      const vd = t.victorias != null ? `<span class="verde">${t.victorias}V</span> · <span class="rojo">${t.derrotas}D</span>${t.empates ? ` · ${t.empates}E` : ''} · ` : '';
+      return `<div class="fila"><div class="izq">
+          <div class="nombre">${esc(t.temporada)}${t.temporada === actual ? ' <span class="chip vivo">actual</span>' : ''}</div>
+          <div class="det">${t.liga ? esc(t.liga) + ' · ' : ''}${vd}${t.rondas} rondas · ${t.estrellas}★ · ${part != null ? `<span class="${colorParticipacion(part)}">${part}% ataques usados</span>` : ''}</div></div>
+        <div class="der oro">${t.posicion ? `${t.posicion}°<span class="gris" style="font-weight:400">/${t.de}</span>` : ''}</div></div>`;
+    }).join('') + '</div>';
+  }
+
+  // ─── Pestaña Miembros ───
+  // Lista completa del clan con buscador, filtros y orden. Las cifras de guerra y liga salen de las guerras terminadas registradas.
+  const ORDEN_ROL = { 'Líder': 0, 'Colíder': 1, 'Veterano': 2, 'Miembro': 3 };
+  const rango = rol => (rol in ORDEN_ROL ? ORDEN_ROL[rol] : 9);
+  let filtroMiembros = 'todos', ordenMiembros = 'rol';
+
+  function resumenMiembro(m) {
+    const h = ((D.historial || {})[m.tag] || []).filter(x => x.estado === 'Terminada');
+    const guerra = estadisticas(h.filter(x => x.tipo === 'Normal'));
+    const liga = estadisticas(h.filter(x => x.tipo === 'Liga'));
+    const disponibles = guerra.usados + guerra.perdidos + liga.usados + liga.perdidos;
+    return {
+      m, guerra, liga, act: nivelActividad(m), heroes: progresoHeroes(m).pct,
+      perdidos: guerra.perdidos + liga.perdidos,
+      participacion: disponibles ? (guerra.usados + liga.usados) / disponibles : null,
+    };
+  }
+
+  const FILTROS = {
+    todos: { texto: 'Todos', cumple: () => true },
+    colideres: { texto: '⭐ Colíderes', cumple: x => x.m.rol === 'Colíder' },
+    veteranos: { texto: '🎖️ Veteranos', cumple: x => x.m.rol === 'Veterano' },
+    miembros: { texto: '👤 Miembros', cumple: x => x.m.rol === 'Miembro' },
+    perdidos: { texto: '🚨 Pierden ataques', cumple: x => x.perdidos > 0 },
+    inactivos: { texto: '💤 Inactivos', cumple: x => !actividadSinDatos(x.m) && x.m.dias >= 3 },
+    prefFuera: { texto: '🚫 Pref. fuera', cumple: x => x.m.preferencia === 'Fuera' },
+    heroes: { texto: '🦸 Héroes atrasados', cumple: x => x.heroes != null && x.heroes < 70 },
+  };
+  const ORDENES = {
+    rol: { texto: 'Rol (como en el juego)', comparar: (a, b) => rango(a.m.rol) - rango(b.m.rol) || b.m.th - a.m.th },
+    perdidos: { texto: 'Más ataques perdidos', comparar: (a, b) => b.perdidos - a.perdidos },
+    participacion: { texto: 'Menor participación', comparar: (a, b) =>
+      (a.participacion == null ? 2 : a.participacion) - (b.participacion == null ? 2 : b.participacion) },
+    actividad: { texto: 'Más días sin actividad', comparar: (a, b) => (b.m.dias == null ? -1 : b.m.dias) - (a.m.dias == null ? -1 : a.m.dias) },
+    donaciones: { texto: 'Más donaciones', comparar: (a, b) => b.m.donadas - a.m.donadas },
+    heroes: { texto: 'Héroes más atrasados', comparar: (a, b) => (a.heroes == null ? 101 : a.heroes) - (b.heroes == null ? 101 : b.heroes) },
+    desarrollo: { texto: 'Menor desarrollo total', comparar: (a, b) => {
+      const d = x => { const v = desarrolloTotal(x.m); return v == null ? 101 : v; };
+      return d(a) - d(b);
+    } },
+    th: { texto: 'TH más alto', comparar: (a, b) => b.m.th - a.m.th },
+    ranked: { texto: 'Mejor liga de ranked', comparar: (a, b) => ordenRanked(a.m, b.m) },
+    nombre: { texto: 'Nombre', comparar: () => 0 },
+  };
+
+  // ─── Ranked ───
+  // La API entrega la liga del modo ranked en inglés (ej. "Titan League 26") con su ícono oficial
+  const PALABRAS_LIGA = {
+    Unranked: 'Sin clasificar', Skeleton: 'Esqueleto', Barbarian: 'Bárbaro', Archer: 'Arquera', Wizard: 'Mago',
+    Valkyrie: 'Valquiria', Witch: 'Bruja', Golem: 'Gólem', PEKKA: 'P.E.K.K.A', Bronze: 'Bronce', Silver: 'Plata',
+    Gold: 'Oro', Crystal: 'Cristal', Master: 'Maestro', Champion: 'Campeón', Titan: 'Titán', Legend: 'Leyenda',
+  };
+  function nombreLiga(nombre) {
+    const m = String(nombre).match(/^(.+?) League\s*(.*)$/);
+    if (!m) return PALABRAS_LIGA[nombre] || nombre;
+    const base = m[1].replace(/\./g, '');
+    return `Liga ${PALABRAS_LIGA[base] || m[1]}${m[2] ? ' ' + m[2] : ''}`;
+  }
+  // El ID de la liga crece con el nivel; a igual liga, gana quien tiene más trofeos
+  const ordenRanked = (a, b) => (b.ranked ? b.ranked.id : 0) - (a.ranked ? a.ranked.id : 0) || b.trofeos - a.trofeos;
+  const iconoLiga = (r, tam = 18) => r && r.icono
+    ? `<img class="insignia" src="${esc(r.icono)}" alt="" style="width:${tam}px;height:${tam}px">` : '';
+
+  // Posición en ranked dentro del clan: en total y entre los de su mismo TH
+  function posicionRanked(m) {
+    if (!m.ranked) return null;
+    const clan = D.miembros.filter(x => x.ranked).sort(ordenRanked);
+    const mismoTH = clan.filter(x => x.th === m.th);
+    return { clan: clan.indexOf(m) + 1, deClan: clan.length, th: mismoTH.indexOf(m) + 1, deTH: mismoTH.length };
+  }
+
+  // Tarjeta para la pestaña Clan: quién va más arriba en ranked (para que se piquen 😉)
+  function tarjetaRanked() {
+    const clan = D.miembros.filter(x => x.ranked).sort(ordenRanked);
+    if (!clan.length) return '';
+    const filaRanked = (m, i) => fila(m.tag, `<div class="nombre"><span class="pos">${i + 1}.</span>${iconoLiga(m.ranked)}${esc(m.nombre)}</div>
+      <div class="det">${nombreLiga(m.ranked.nombre)} · TH${m.th}</div>`, `${m.trofeos} 🏆`, 'oro');
+    return `<div class="card"><h2>🏅 Ranked del clan</h2><div class="nota">Ordenado por liga y, dentro de la misma liga, por trofeos.</div>` +
+      cuadro(clan.map(filaRanked).join(''), clan.length) +
+      '</div>';
+  }
+
+  // ─── Multicuentas ───
+  // Vienen de la hoja "Multicuentas": a qué cuenta principal pertenece cada secundaria
+  const principalDe = tag => ((D.multicuentas || []).find(x => x.secundaria.tag === tag) || {}).principal || null;
+  const secundariasDe = tag => (D.multicuentas || []).filter(x => x.principal.tag === tag).map(x => x.secundaria);
+  const esSecundaria = tag => !!principalDe(tag);
+
+  // Texto "🔗 ..." para el perfil y la lista de miembros
+  function textoMulticuenta(tag) {
+    const p = principalDe(tag);
+    if (p) return `🔗 Cuenta secundaria de ${esc(p.nombre)}`;
+    const s = secundariasDe(tag);
+    return s.length ? `🔗 También juega con ${s.map(x => esc(x.nombre)).join(', ')}` : '';
+  }
+
+  // ─── Gestión del clan: a quién expulsar y quiénes destacan ───
+  // Según la participación (guerras y liga registradas) y los días sin actividad. El Líder no entra en estas listas.
+  const MIN_GUERRAS_DESTACADO = 3;
+
+  function tarjetaGestion(todos) {
+    const pct = x => x.participacion == null ? null : Math.round(x.participacion * 100);
+    const inactivo3 = x => !actividadSinDatos(x.m) && x.m.dias >= 3;
+    const inactivo7 = x => !actividadSinDatos(x.m) && x.m.dias >= 7;
+    const activo = x => !actividadSinDatos(x.m) && x.m.dias < 3;
+    const guerras = x => x.guerra.guerras + x.liga.guerras;
+    // Las cuentas secundarias no se evalúan aparte: cuenta la persona por su cuenta principal
+    const candidatos = todos.filter(x => x.m.rol !== 'Líder' && !esSecundaria(x.m.tag));
+
+    // Expulsar: participación en rojo y 3+ días sin actividad, o 7+ días sin actividad (con cualquier participación)
+    const expulsar = candidatos.filter(x => (pct(x) != null && pct(x) < PART_AMARILLO && inactivo3(x)) || inactivo7(x));
+    const enLaMira = candidatos.filter(x => !expulsar.includes(x) &&
+      ((pct(x) != null && pct(x) < PART_AMARILLO) || (pct(x) == null && inactivo3(x))));
+    const destacados = candidatos.filter(x => pct(x) >= PART_VERDE && activo(x) && guerras(x) >= MIN_GUERRAS_DESTACADO);
+    const vanBien = candidatos.filter(x => pct(x) != null && pct(x) >= PART_AMARILLO && pct(x) < PART_VERDE && activo(x));
+
+    const detalle = x => {
+      const p = pct(x);
+      const usados = x.guerra.usados + x.liga.usados, total = usados + x.guerra.perdidos + x.liga.perdidos;
+      const participacion = p == null ? '<span class="gris">sin guerras registradas</span>'
+        : `<span class="${colorParticipacion(p)}">${p}% participación</span> (${usados}/${total} ataques)`;
+      const a = nivelActividad(x.m);
+      return `${participacion} · <span class="${a.clase === 'gris' ? 'gris' : a.clase}">${a.icono} ${actividadSinDatos(x.m) ? 'actividad sin datos' : x.m.dias >= 3 ? `${diasTxt(x.m)} días sin actividad` : 'activo'}</span>`;
+    };
+    const lista = (items, der) => items.length
+      ? cuadro(items.map(x => fila(x.m.tag, `<div class="nombre">${esc(x.m.nombre)} <span class="gris">· ${esc(x.m.rol)} · TH${x.m.th}</span></div>
+          <div class="det">${detalle(x)}</div>`, der(x))).join(''), items.length)
+      : '<div class="vacio">Nadie por ahora.</div>';
+    // Todas las listas vienen cerradas para no saturar; se abren tocando el título (el criterio se ve al abrir)
+    const grupo = (titulo, criterio, items, der) => `<details class="gestion">
+      <summary><b>${titulo}</b> <span class="gris">(${items.length})</span></summary><div class="nota">${criterio}</div>${lista(items, der)}</details>`;
+
+    const porParticipacion = (a, b) => (pct(a) == null ? -1 : pct(a)) - (pct(b) == null ? -1 : pct(b));
+    return `<div class="card"><h2>🧹 Gestión del clan</h2>
+      <div class="nota">Según la participación en guerras y liga registradas (🔴 menos de 40% · 🟡 40% a 79% · 🟢 80% o más) y los días sin actividad. Las cuentas secundarias no aparecen aquí. Es una guía: la decisión final es de los líderes.</div>` +
+      // De lo positivo a lo negativo: los destacados primero y la expulsión al final
+      grupo('⭐ Destacados', `Participación en verde, activos y con al menos ${MIN_GUERRAS_DESTACADO} guerras registradas.`,
+        destacados.sort((a, b) => pct(b) - pct(a) || guerras(b) - guerras(a)), x => `<span class="verde">${pct(x)}%</span>`) +
+      grupo('👍 Van bien', 'Participación en amarillo y activos: seguirlos de cerca.',
+        vanBien.sort((a, b) => pct(b) - pct(a)), x => `<span class="amarillo">${pct(x)}%</span>`) +
+      grupo('🟠 En la mira', 'Participación en rojo pero activos, o 3 días o más inactivos sin guerras registradas.',
+        enLaMira.sort(porParticipacion), x => pct(x) == null ? '<span class="gris">—</span>' : `<span class="rojo">${pct(x)}%</span>`) +
+      grupo('🔴 Recomendados para expulsar', 'Participación en rojo y 3 días o más sin actividad, o 7 días o más sin actividad.',
+        expulsar.sort(porParticipacion), x => pct(x) == null ? '<span class="gris">—</span>' : `<span class="${colorParticipacion(pct(x))}">${pct(x)}%</span>`) +
+      '</div>';
+  }
+
+  // ─── Rangos: requisitos para veterano y colíder, acordados por los líderes ───
+  // Capital: basta con 5 de 6 ataques, porque el 6° solo se gana si el clan destruye por completo una aldea.
+  // Guerra: 100% de los ataques en las guerras y rondas de liga del último mes en que estuvo en la alineación.
+  const VETERANO = { diasClan: 30, capital: 5, guerrasBajar: 2, diasInactivo: 5 };
+  const COLIDER = { participacion: 100, capital: 5, ataquesCapital: 6, donaciones: 1000, diasClan: 30, diasPrueba: 30,
+    maximo: 4, semanasBajar: 2, semanasVer: 4 };
+
+  // Semanas de lunes a domingo: la que va en curso y las anteriores, de la más reciente a la más antigua
+  function semanasRecientes(cantidad) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return Array.from({ length: cantidad + 1 }, (_, i) => {
+      const ini = new Date(d), fin = new Date(d);
+      ini.setDate(d.getDate() - 7 * i);
+      fin.setDate(d.getDate() - 7 * i + 7);
+      return { ini: ini.getTime(), fin: fin.getTime(), enCurso: i === 0 };
+    });
+  }
+
+  /**
+   * Cómo le fue a un jugador una semana en lo que cambia semana a semana:
+   *  - ⚔️ % de ataques usados en las guerras y rondas de liga que empezaron esa semana (sin guerras: no cuenta)
+   *  - 🏰 ataques en el fin de semana de capital de esa semana (sin datos de ese fin de semana: no cuenta)
+   * ok = true (cumplió), false (no cumplió) o null (no hay nada que medir esa semana)
+   */
+  function semanaJugador(m, s, registro) {
+    const entrada = m.entrada || m.primeraVez || 0;
+    if (s.fin <= registro || s.fin <= entrada) {
+      const noEstaba = !estabaDesdeInicio(m) && s.fin <= entrada;
+      return { ok: null, antes: noEstaba ? 'Todavía no estaba en el clan' : 'Sin datos de esa semana', partes: ['sin datos de esa semana'] };
+    }
+    const guerras = ((D.historial || {})[m.tag] || []).filter(x => x.estado === 'Terminada' && x.inicio >= s.ini && x.inicio < s.fin);
+    const disp = suma(guerras, x => x.disponibles), usados = suma(guerras, x => Math.min(x.usados, x.disponibles));
+    const pctSemana = disp ? Math.round(usados / disp * 100) : null;
+    const finde = (D.capital || []).find(c => c.inicio >= s.ini && c.inicio < s.fin && c.participantes.length);
+    const cap = finde ? ((finde.participantes.find(j => j.tag === m.tag) || {}).ataques || 0) : null;
+    const checks = [pctSemana == null ? null : pctSemana >= PART_VERDE, cap == null ? null : cap >= COLIDER.capital]
+      .filter(x => x != null);
+    return {
+      ok: checks.length ? checks.every(Boolean) : null, pct: pctSemana, usados, disp, cap,
+      partes: [pctSemana == null ? 'sin guerras' : `⚔️ ${pctSemana}%`, cap == null ? 'sin capital' : `🏰 ${cap}/${COLIDER.ataquesCapital}`],
+    };
+  }
+
+  // Perfil: cómo le fue semana a semana
+  function tarjetaSemanas(m) {
+    const registro = inicioRegistro();
+    const semanas = semanasRecientes(COLIDER.semanasVer).map(s => Object.assign({ s }, semanaJugador(m, s, registro)));
+    let racha = 0;
+    for (const h of semanas.filter(h => !h.s.enCurso && h.ok != null)) { if (h.ok) break; racha++; }
+    const finSemana = s => { const d = new Date(s.fin); d.setDate(d.getDate() - 1); return d.getTime(); };
+    return `<div class="card"><h2>📆 Semana a semana</h2>
+      <div class="nota">✅ la semana en que usó al menos el ${PART_VERDE}% de sus ataques de guerra y liga, y al menos ${COLIDER.capital} de ${COLIDER.ataquesCapital} ataques de capital. ⚪ semanas sin guerras ni capital que contar.</div>` +
+      semanas.map(h => {
+        const icono = h.s.enCurso ? '⏳' : h.ok == null ? '⚪' : h.ok ? '✅' : '❌';
+        const clase = h.s.enCurso || h.ok == null ? 'gris' : h.ok ? 'verde' : 'rojo';
+        const guerra = h.pct == null ? '<span class="gris">⚔️ sin guerras</span>'
+          : `<span class="${colorParticipacion(h.pct)}">⚔️ ${h.usados}/${h.disp} ataques</span>`;
+        const capital = h.cap == null ? '<span class="gris">🏰 sin capital</span>'
+          : `<span class="${h.cap >= COLIDER.capital ? 'verde' : 'rojo'}">🏰 ${h.cap}/${COLIDER.ataquesCapital}</span>`;
+        return `<div class="fila"><div class="izq"><div class="nombre">${h.s.enCurso ? 'Esta semana' : `${fecha(h.s.ini)} al ${fecha(finSemana(h.s))}`}</div>
+          <div class="det">${h.antes ? `<span class="gris">${h.antes}</span>` : `${guerra} · ${capital}`}</div></div>
+          <div class="der ${clase}">${icono}${h.s.enCurso ? '<br><span class="gris" style="font-weight:400;font-size:12px">en curso</span>' : ''}</div></div>`;
+      }).join('') +
+      (racha >= COLIDER.semanasBajar ? `<div class="nota"><span class="rojo">${racha} semanas seguidas sin cumplir.</span></div>` : '') + '</div>';
+  }
+
+  // Datos comunes para evaluar los rangos (se calculan una vez por pantalla)
+  function contextoRangos() {
+    const capital = D.capital || [];
+    return {
+      registro: inicioRegistro(),
+      // El último fin de semana de capital terminado con detalle por jugador; el que está en curso cuenta si ya los hizo
+      fin: capital.find(c => c.estado === 'Terminado' && c.participantes.length),
+      enCurso: capital.find(c => c.estado === 'En curso'),
+      // Mientras no haya nadie marcado en el grupo de WhatsApp, ese requisito no cuenta (no se sabe)
+      hayWhatsapp: D.miembros.some(x => x.whatsapp),
+      semanas: semanasRecientes(COLIDER.semanasVer),
+    };
+  }
+
+  // Días seguidos en el clan: desde su última entrada (si se fue y volvió, cuenta desde que volvió)
+  function diasContinuos(m, ctx) {
+    const ultima = (D.movimientos || []).filter(x => x.tag === m.tag && x.tipo !== 'Se fue').map(x => x.fecha).sort((a, b) => b - a)[0];
+    if (!ultima && estabaDesdeInicio(m)) return { antiguo: true, texto: `📅 desde antes del ${fecha(ctx.registro)}` };
+    const desde = ultima || m.entrada || m.primeraVez;
+    const dias = desde ? Math.floor((Date.now() - desde) / 864e5) : null;
+    return { dias, antiguo: false, texto: dias == null ? '📅 sin datos' : `📅 ${dias} días seguidos` };
+  }
+
+  // Guerras y rondas de liga terminadas del último mes en que estuvo en la alineación
+  const guerrasUltimoMes = m => ((D.historial || {})[m.tag] || [])
+    .filter(x => x.estado === 'Terminada' && x.inicio && Date.now() - x.inicio < 30 * 864e5);
+
+  function reqCapital(m, ctx, minimo) {
+    const en = c => c ? ((c.participantes.find(j => j.tag === m.tag) || {}).ataques || 0) : 0;
+    const cap = ctx.fin ? Math.max(en(ctx.fin), en(ctx.enCurso)) : null;
+    return { ok: cap == null ? null : cap >= minimo, texto: cap == null ? '🏰 sin datos' : `🏰 ${cap}/${COLIDER.ataquesCapital}` };
+  }
+
+  function reqAtaques(m) {
+    const g = guerrasUltimoMes(m);
+    const disp = suma(g, x => x.disponibles), usados = suma(g, x => Math.min(x.usados, x.disponibles));
+    return { ok: disp ? usados === disp : null, texto: disp ? `⚔️ ${usados}/${disp} ataques` : '⚔️ sin guerras este mes' };
+  }
+
+  function resumenReq(req) {
+    const medibles = req.filter(r => r.ok != null);
+    return { req, cumple: medibles.every(r => r.ok), cuantos: medibles.filter(r => r.ok).length, total: medibles.length };
+  }
+
+  /**
+   * Veterano: 1 mes seguido en el clan, participación en verde (80%+)
+   * y al menos 5 ataques de capital. Baja a Miembro si pierde ataques en 2 guerras seguidas o pasa más de 5 días
+   * sin conectarse; si ya había bajado antes, la regla es expulsión.
+   */
+  function evaluarVeterano(x, ctx) {
+    const m = x.m;
+    const cont = diasContinuos(m, ctx);
+    const r = resumenReq([
+      { ok: cont.antiguo || (cont.dias != null && cont.dias >= VETERANO.diasClan), texto: cont.texto },
+      // Participación en verde: 80% o más de sus ataques usados en las guerras y ligas registradas
+      { ok: x.participacion == null ? null : Math.round(x.participacion * 100) >= PART_VERDE,
+        texto: x.participacion == null ? '⚔️ participación sin datos' : `⚔️ participación ${Math.round(x.participacion * 100)}%` },
+      reqCapital(m, ctx, VETERANO.capital),
+    ]);
+    // Regla de descenso: las 2 últimas guerras en que estuvo, perdiendo ataques en ambas; o más de 5 días sin actividad
+    const ultimas = ((D.historial || {})[m.tag] || []).filter(w => w.estado === 'Terminada').slice(0, VETERANO.guerrasBajar);
+    const motivos = [];
+    if (ultimas.length === VETERANO.guerrasBajar && ultimas.every(w => w.usados < w.disponibles)) motivos.push(`perdió ataques en sus ${VETERANO.guerrasBajar} últimas guerras`);
+    if (!actividadSinDatos(m) && m.dias > VETERANO.diasInactivo) motivos.push(`${diasTxt(m)} días sin actividad`);
+    return Object.assign(r, { x, motivos, reincide: ((D.degradados || {})[m.tag] || 0) > 0 });
+  }
+
+  /**
+   * Colíder: cargo de gestión. Mide lo que se puede medir (WhatsApp, 100% de ataques, donaciones, capital y antigüedad);
+   * la confianza del líder y el apoyo en la planificación los evalúan los líderes.
+   */
+  function evaluarColider(x, ctx) {
+    const m = x.m;
+    const cont = diasContinuos(m, ctx);
+    // Las donaciones se reinician cada temporada: vale la temporada actual o la anterior
+    const donadas = Math.max(m.donadas || 0, m.donadasAnterior || 0);
+    const r = resumenReq([
+      { ok: ctx.hayWhatsapp ? !!m.whatsapp : null, texto: ctx.hayWhatsapp ? (m.whatsapp ? '📱 en el grupo' : '📱 no está en el grupo') : '📱 por confirmar' },
+      reqAtaques(m),
+      { ok: donadas >= COLIDER.donaciones, texto: `🎁 ${miles(donadas)} donadas` },
+      reqCapital(m, ctx, COLIDER.capital),
+      { ok: cont.antiguo || (cont.dias != null && cont.dias >= COLIDER.diasClan), texto: cont.texto },
+    ]);
+    const prueba = m.pruebaDesde ? Math.floor((Date.now() - m.pruebaDesde) / 864e5) : null;
+    const historia = ctx.semanas.map(s => Object.assign({ s }, semanaJugador(m, s, ctx.registro)));
+    let racha = 0;
+    for (const h of historia.filter(h => !h.s.enCurso && h.ok != null)) { if (h.ok) break; racha++; }
+    return Object.assign(r, { x, prueba, historia, racha });
+  }
+
+  // Requisitos como texto: ✅ cumple · ❌ no cumple · ⚪ no se puede medir todavía
+  const textoReq = req => req.map(r => `<span class="${r.ok == null ? 'gris' : r.ok ? 'verde' : 'rojo'}">${r.ok == null ? '⚪' : r.ok ? '✅' : '❌'} ${r.texto}</span>`).join(' · ');
+  const claseCuenta = e => e.cumple ? 'verde' : e.cuantos === e.total - 1 ? 'amarillo' : 'rojo';
+  const grupoRango = (titulo, criterio, items, filaFn) => `<details class="gestion">
+    <summary><b>${titulo}</b> <span class="gris">(${items.length})</span></summary><div class="nota">${criterio}</div>${
+      items.length ? cuadro(items.map(filaFn).join(''), items.length) : '<div class="vacio">Nadie por ahora.</div>'}</details>`;
+  const ordenRango = (a, b) => b.cuantos - a.cuantos || a.x.m.nombre.localeCompare(b.x.m.nombre);
+
+  // ─── Veteranos ───
+  function tarjetaVeteranos(todos) {
+    const ctx = contextoRangos();
+    const evaluados = todos.filter(x => !esSecundaria(x.m.tag) && (x.m.rol === 'Veterano' || x.m.rol === 'Miembro')).map(x => evaluarVeterano(x, ctx));
+    const veteranos = evaluados.filter(e => e.x.m.rol === 'Veterano');
+    const miembros = evaluados.filter(e => e.x.m.rol === 'Miembro');
+    const aBajar = veteranos.filter(e => e.motivos.length);
+    const filaV = e => fila(e.x.m.tag, `<div class="nombre">${esc(e.x.m.nombre)} <span class="gris">· ${esc(e.x.m.rol)} · TH${e.x.m.th}</span></div>
+      <div class="det">${textoReq(e.req)}</div>
+      ${e.x.m.rol === 'Veterano' && e.motivos.length ? `<div class="det"><span class="rojo">⬇️ ${e.motivos.join(' · ')}</span>${e.reincide ? ' · <span class="rojo"><b>ya había bajado antes: corresponde expulsión</b></span>' : ''}</div>` : ''}`,
+      `${e.cuantos}/${e.total}`, claseCuenta(e));
+    const subir = miembros.filter(e => e.cumple);
+
+    return `<div class="card"><h2>🎖️ Veteranos</h2>
+      <div class="stats">
+        <div class="stat"><b>${veteranos.length}</b><span>veteranos</span></div>
+        <div class="stat"><b class="${subir.length ? 'verde' : ''}">${subir.length}</b><span>para subir</span></div>
+        <div class="stat"><b class="${aBajar.length ? 'rojo' : 'verde'}">${aBajar.length}</b><span>para bajar</span></div>
+      </div>
+      <details class="gestion"><summary><b>📋 Requisitos</b></summary><div class="nota" style="line-height:1.6">
+        El rango de veterano distingue al miembro comprometido del recién llegado (y a un veterano solo lo pueden expulsar los colíderes o el líder).<br>
+        📅 Al menos 1 mes seguido en el clan<br>
+        ⚔️ Participación en verde: usar el ${PART_VERDE}% o más de sus ataques en guerras y ligas<br>
+        🏰 Usar sus ataques del fin de semana de capital (al menos ${VETERANO.capital} de ${COLIDER.ataquesCapital})<br>
+        ⬇️ <b>Regla de descenso:</b> si pierde ataques en ${VETERANO.guerrasBajar} guerras seguidas o pasa más de ${VETERANO.diasInactivo} días sin conectarse sin avisar, baja a miembro. Si reincide, expulsión.</div></details>` +
+      grupoRango('⬆️ Para subir a veterano', 'Miembros que cumplen todos los requisitos.', subir.sort(ordenRango), filaV) +
+      grupoRango('🔜 Les falta uno', 'Miembros que cumplen todo menos un requisito.', miembros.filter(e => !e.cumple && e.cuantos === e.total - 1).sort(ordenRango), filaV) +
+      grupoRango('⬇️ Para bajar a miembro', `Veteranos que perdieron ataques en ${VETERANO.guerrasBajar} guerras seguidas o llevan más de ${VETERANO.diasInactivo} días sin actividad.`,
+        aBajar.sort((a, b) => b.reincide - a.reincide || ordenRango(a, b)), filaV) +
+      grupoRango('⚠️ Veteranos que no cumplen hoy', 'No cumplen algún requisito, pero todavía no les corresponde bajar.',
+        veteranos.filter(e => !e.cumple && !aBajar.includes(e)).sort(ordenRango), filaV) +
+      grupoRango('✅ Veteranos al día', 'Cumplen todos los requisitos.', veteranos.filter(e => e.cumple && !aBajar.includes(e)).sort(ordenRango), filaV) +
+      '</div>';
+  }
+
+  // ─── Colíderes ───
+  function tarjetaColideres(todos) {
+    const ctx = contextoRangos();
+    const evaluados = todos.filter(x => !esSecundaria(x.m.tag) && (x.m.rol === 'Colíder' || x.m.rol === 'Veterano')).map(x => evaluarColider(x, ctx));
+    const colideres = evaluados.filter(e => e.x.m.rol === 'Colíder');
+    const veteranos = evaluados.filter(e => e.x.m.rol === 'Veterano');
+    const cupos = COLIDER.maximo - colideres.length;
+    const aBajar = colideres.filter(e => e.racha >= COLIDER.semanasBajar);
+
+    // Una línea con cada semana: ✅ cumplió · ❌ no cumplió · ⚪ nada que medir · ⏳ la semana en curso
+    const textoSemanas = e => `<div class="det">📆 ${e.historia.slice().reverse().map(h => {
+        const icono = h.ok == null ? '⚪' : h.ok ? '✅' : '❌';
+        return `<span class="${h.ok == null ? 'gris' : h.ok ? 'verde' : 'rojo'}" title="${esc(h.partes.join(' · '))}">${h.s.enCurso ? '⏳' : icono} ${fecha(h.s.ini)}</span>`;
+      }).join(' ')}${e.racha >= COLIDER.semanasBajar ? ` · <span class="rojo"><b>${e.racha} semanas seguidas sin cumplir</b></span>` : ''}</div>`;
+    const textoPrueba = e => e.prueba == null ? '' : e.prueba >= COLIDER.diasPrueba
+      ? `<div class="det"><span class="verde">⏳ Prueba completa: ${e.prueba} días desde el ${fecha(e.x.m.pruebaDesde)}</span></div>`
+      : `<div class="det"><span class="amarillo">⏳ En prueba: día ${e.prueba} de ${COLIDER.diasPrueba} (desde el ${fecha(e.x.m.pruebaDesde)})</span></div>`;
+    const filaC = e => fila(e.x.m.tag, `<div class="nombre">${esc(e.x.m.nombre)} <span class="gris">· ${esc(e.x.m.rol)} · TH${e.x.m.th}</span></div>
+      <div class="det">${textoReq(e.req)}</div>
+      ${e.x.m.rol === 'Colíder' || e.prueba != null ? textoSemanas(e) : ''}${e.x.m.rol === 'Colíder' ? '' : textoPrueba(e)}`,
+      `${e.cuantos}/${e.total}`, claseCuenta(e));
+
+    return `<div class="card"><h2>⭐ Colíderes</h2>
+      <div class="stats">
+        <div class="stat"><b class="${cupos < 0 ? 'rojo' : ''}">${colideres.length}/${COLIDER.maximo}</b><span>colíderes</span></div>
+        <div class="stat"><b class="${cupos > 0 ? 'verde' : 'rojo'}">${Math.max(cupos, 0)}</b><span>cupos libres</span></div>
+        <div class="stat"><b class="${colideres.some(e => !e.cumple) ? 'amarillo' : 'verde'}">${colideres.filter(e => !e.cumple).length}</b><span>no cumplen hoy</span></div>
+      </div>
+      <details class="gestion"><summary><b>📋 Requisitos</b></summary><div class="nota" style="line-height:1.6">
+        El colíder no es un premio por jugar bien: es un cargo de gestión, de confianza del líder.<br>
+        📱 Estar en el grupo de WhatsApp, activo y coordinado con el líder<br>
+        🤝 Antigüedad probada, confianza del líder o un rol importante en el clan (lo deciden los líderes)<br>
+        🗺️ Apoyar en la planificación de guerras y ligas: marcar bases, avisar suplencias y revisar que no queden rivales sin atacar<br>
+        ⚔️ 100% de sus ataques en guerras y ligas<br>
+        🎁 Donaciones ejemplares: más de ${miles(COLIDER.donaciones)} tropas por temporada<br>
+        🏰 Al menos ${COLIDER.capital} de ${COLIDER.ataquesCapital} ataques en el fin de semana de capital<br>
+        📅 Al menos 1 mes seguido en el clan<br>
+        ⏳ Período de prueba: ${COLIDER.diasPrueba} días como veterano cumpliendo todo antes de ascender<br>
+        ⬇️ Si un colíder deja de cumplir ${COLIDER.semanasBajar}–3 semanas seguidas, vuelve a veterano<br>
+        👥 Máximo ${COLIDER.maximo} colíderes: nadie más sube salvo necesidad del clan</div>
+        <div class="nota" style="line-height:1.6"><b>📆 Semana a semana</b> (de lunes a domingo), para colíderes y veteranos en prueba:
+        ✅ usó al menos el ${PART_VERDE}% de sus ataques de guerra de la semana y al menos ${COLIDER.capital} de capital ·
+        ❌ falló en alguno · ⚪ no hubo guerras ni capital que contar · ⏳ semana en curso.</div></details>` +
+      grupoRango('🎖️ Listos para ascender', `Cumplen todo y ya completaron los ${COLIDER.diasPrueba} días de prueba.${cupos <= 0 ? ' <span class="rojo">No hay cupos libres.</span>' : ''}`,
+        veteranos.filter(e => e.cumple && e.prueba != null && e.prueba >= COLIDER.diasPrueba).sort(ordenRango), filaC) +
+      grupoRango('⏳ En período de prueba', 'Veteranos que están haciendo su período de prueba. Si alguno deja de cumplir, aparece con ❌.',
+        veteranos.filter(e => e.prueba != null && !(e.cumple && e.prueba >= COLIDER.diasPrueba)).sort((a, b) => b.prueba - a.prueba), filaC) +
+      grupoRango('🌱 Candidatos', 'Veteranos que cumplen todo lo medible. Además deben contar con la confianza del líder.',
+        veteranos.filter(e => e.cumple && e.prueba == null).sort(ordenRango), filaC) +
+      grupoRango('🔻 Para volver a veterano', `Colíderes con ${COLIDER.semanasBajar} semanas o más seguidas sin cumplir (en guerras o capital).`,
+        aBajar.sort((a, b) => b.racha - a.racha || ordenRango(a, b)), filaC) +
+      grupoRango('⚠️ Colíderes que no cumplen hoy', 'No cumplen algún requisito ahora. Si se repite 2–3 semanas seguidas, vuelven a veterano.',
+        colideres.filter(e => !e.cumple && !aBajar.includes(e)).sort((a, b) => b.racha - a.racha || ordenRango(a, b)), filaC) +
+      grupoRango('✅ Colíderes al día', 'Cumplen todos los requisitos medibles.', colideres.filter(e => e.cumple && !aBajar.includes(e)).sort(ordenRango), filaC) +
+      '</div>';
+  }
+
+  // Perfil: el rango del jugador y qué le falta (veterano para miembros y veteranos; colíder para colíderes)
+  function tarjetaRango(m) {
+    if (m.rol === 'Líder' || esSecundaria(m.tag)) return '';
+    const ctx = contextoRangos();
+    const x = resumenMiembro(m);
+    if (m.rol === 'Colíder') {
+      const e = evaluarColider(x, ctx);
+      return `<div class="card"><h2>🎖️ Rango: Colíder</h2>
+        <div class="actividad ${e.cumple ? 'verde' : 'amarillo'}"><div class="icono">${e.cumple ? '✅' : '⚠️'}</div>
+          <div><b class="${e.cumple ? 'verde' : 'amarillo'}">${e.cumple ? 'Cumple los requisitos de colíder' : `Cumple ${e.cuantos} de ${e.total} requisitos de colíder`}</b>
+          <span>${e.racha >= COLIDER.semanasBajar ? `${e.racha} semanas seguidas sin cumplir` : 'Revisa el detalle abajo'}</span></div></div>
+        <div class="nota" style="line-height:1.8">${textoReq(e.req)}</div></div>`;
+    }
+    const e = evaluarVeterano(x, ctx);
+    const esVet = m.rol === 'Veterano';
+    const estado = esVet
+      ? (e.motivos.length ? { clase: 'rojo', icono: '⬇️', titulo: e.reincide ? 'Ya había bajado antes: corresponde expulsión' : 'Le corresponde bajar a miembro', texto: e.motivos.join(' · ') }
+        : e.cumple ? { clase: 'verde', icono: '✅', titulo: 'Cumple los requisitos de veterano', texto: 'Mantiene su rango' }
+        : { clase: 'amarillo', icono: '⚠️', titulo: `Cumple ${e.cuantos} de ${e.total} requisitos de veterano`, texto: 'Si no mejora, puede bajar a miembro' })
+      : (e.cumple ? { clase: 'verde', icono: '⬆️', titulo: '¡Cumple todo para subir a veterano!', texto: 'Los líderes lo pueden ascender' }
+        : { clase: 'amarillo', icono: '🔜', titulo: `Cumple ${e.cuantos} de ${e.total} requisitos para veterano`, texto: 'Abajo, lo que le falta' });
+    return `<div class="card"><h2>🎖️ Rango: ${esc(m.rol)}</h2>
+      <div class="actividad ${estado.clase}"><div class="icono">${estado.icono}</div>
+        <div><b class="${estado.clase}">${estado.titulo}</b><span>${estado.texto}</span></div></div>
+      <div class="nota" style="line-height:1.8">${textoReq(e.req)}</div></div>`;
+  }
+
+  // ─── Comparar dos jugadores lado a lado ───
+  let comparar = [null, null];
+
+  // Lo que se compara de cada jugador. mejor: 'alto' o 'bajo' (cuál gana), o null si es solo informativo
+  function datosComparacion(m) {
+    const x = resumenMiembro(m);
+    const h = ((D.historial || {})[m.tag] || []).filter(w => w.estado === 'Terminada');
+    const s = estadisticas(h);
+    const def = h.filter(w => w.vecesAtacado != null);
+    const pctTres = def.length ? Math.round(def.filter(w => w.estrellasRecibidas === 3).length / def.length * 100) : null;
+    const jugados = (D.capital || []).filter(c => c.estado === 'Terminado' && c.participantes.length)
+      .map(c => c.participantes.find(p => p.tag === m.tag)).filter(Boolean);
+    const oro = jugados.length ? Math.round(suma(jugados, p => p.oro) / jugados.length) : null;
+    const registro = inicioRegistro();
+    const semanas = semanasRecientes(COLIDER.semanasVer).filter(sm => !sm.enCurso)
+      .map(sm => semanaJugador(m, sm, registro)).filter(r => r.ok != null);
+    const pct = x.participacion == null ? null : Math.round(x.participacion * 100);
+    const des = desarrolloTotal(m);
+    const estrellas = (D.estrellasClan || {})[m.tag] || 0;
+    const v = (valor, texto, mejor) => ({ valor, texto: texto != null ? texto : valor == null ? '—' : String(valor), mejor });
+    return [
+      ['Ayuntamiento', v(null, `TH${m.th}`, null)],
+      ['Rol', v(null, esc(m.rol), null)],
+      // Se compara por nivel (activo / poco activo / inactivo), no por día exacto
+      ['Actividad', v(actividadSinDatos(m) ? null : m.dias >= 7 ? 2 : m.dias >= 3 ? 1 : 0, actividadSinDatos(m) ? 'sin datos' : m.dias < 3 ? '🟢 activo' : `${diasTxt(m)} días sin actividad`, 'bajo')],
+      ['Participación (guerras y liga)', v(pct, pct == null ? '—' : `${pct}%`, 'alto')],
+      ['Guerras jugadas', v(s.guerras, null, 'alto')],
+      ['Ataques perdidos', v(s.guerras ? s.perdidos : null, null, 'bajo')],
+      ['Estrellas por ataque', v(s.promedio == null ? null : Number(s.promedio), s.promedio == null ? '—' : `${s.promedio}★`, 'alto')],
+      ['Estrellas en Pollos Hermanos', v(estrellas, `${estrellas}★`, 'alto')],
+      ['Defensa: guerras con 3★ en contra', v(pctTres, pctTres == null ? '—' : `${pctTres}%`, 'bajo')],
+      ['Semanas cumplidas (últimas 4)', v(semanas.length ? semanas.filter(r => r.ok).length : null,
+        semanas.length ? `${semanas.filter(r => r.ok).length} de ${semanas.length}` : '—', 'alto')],
+      ['Capital: oro por fin de semana', v(oro, oro == null ? '—' : miles(oro), 'alto')],
+      ['Desarrollo para su TH', v(des, des == null ? '—' : `${des}%`, 'alto')],
+      ['Héroes para su TH', v(x.heroes, x.heroes == null ? '—' : `${x.heroes}%`, 'alto')],
+      ['Ranked', v(m.ranked ? m.ranked.id * 1e5 + m.trofeos : null, m.ranked ? `${iconoLiga(m.ranked)}${nombreLiga(m.ranked.nombre)}` : '—', 'alto')],
+      ['Donadas (temporada)', v(m.donadas, miles(m.donadas), 'alto')],
+      ['En el clan desde', v(null, m.primeraVez ? (estabaDesdeInicio(m) ? `antes del ${fecha(registro)}` : fecha(m.primeraVez)) : '—', null)],
+    ];
+  }
+
+  function pintarComparar() {
+    const caja = $('comparar');
+    if (!caja) return;
+    const lista = D.miembros.slice().sort((a, b) => a.nombre.localeCompare(b.nombre));
+    comparar = comparar.map(t => lista.some(m => m.tag === t) ? t : null);
+    const selector = i => `<select class="selector" data-comparar-sel="${i}"><option value="">Elige un jugador…</option>${
+      lista.map(m => `<option value="${esc(m.tag)}"${m.tag === comparar[i] ? ' selected' : ''}>${esc(m.nombre)} · TH${m.th}</option>`).join('')}</select>`;
+    let html = `<h2>🆚 Comparar jugadores</h2><div class="nota">Elige dos jugadores para verlos lado a lado. En verde, el que va mejor en cada punto.</div>
+      <div class="comparar-sel">${selector(0)}${selector(1)}</div>`;
+    const [a, b] = comparar.map(t => D.miembros.find(m => m.tag === t));
+    if (a && b && a !== b) {
+      const da = datosComparacion(a), db = datosComparacion(b);
+      let puntosA = 0, puntosB = 0;
+      html += `<table class="tabla-comparar"><tr><th></th><th>${esc(a.nombre)}</th><th>${esc(b.nombre)}</th></tr>` +
+        da.map(([titulo, x], i) => {
+          const y = db[i][1];
+          let ca = '', cb = '';
+          if (x.mejor && x.valor != null && y.valor != null && x.valor !== y.valor) {
+            const ganaA = x.mejor === 'alto' ? x.valor > y.valor : x.valor < y.valor;
+            if (ganaA) { ca = 'gana'; puntosA++; } else { cb = 'gana'; puntosB++; }
+          }
+          return `<tr><td>${titulo}</td><td class="${ca}">${x.texto}</td><td class="${cb}">${y.texto}</td></tr>`;
+        }).join('') +
+        `<tr class="total"><td>Puntos en que va mejor</td><td class="${puntosA > puntosB ? 'gana' : ''}">${puntosA}</td><td class="${puntosB > puntosA ? 'gana' : ''}">${puntosB}</td></tr></table>`;
+    } else {
+      html += `<div class="vacio">${a && a === b ? 'Elige dos jugadores distintos.' : 'Elige a los dos jugadores.'}</div>`;
+    }
+    caja.innerHTML = html;
+    caja.querySelectorAll('[data-comparar-sel]').forEach(sel => sel.addEventListener('change', () => {
+      comparar[Number(sel.dataset.compararSel)] = sel.value || null;
+      pintarComparar();
+    }));
+  }
+
+  // Desde un perfil: deja a ese jugador elegido y lleva a la tarjeta de comparar en Miembros
+  function irAComparar(tag) {
+    if (perfilAbierto) cerrarPerfil();
+    if (!comparar.includes(tag)) comparar = [tag, comparar[0]];
+    mostrarPestana('miembros');
+    pintarComparar();
+    $('comparar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ─── Nuevos en el clan: los que llegaron en los últimos días ───
+  const DIAS_NUEVOS = 14;
+  function tarjetaNuevos(todos) {
+    const nuevos = todos.filter(x => {
+      const entrada = x.m.entrada || x.m.primeraVez;
+      return entrada && !estabaDesdeInicio(x.m) && Date.now() - entrada < DIAS_NUEVOS * 864e5;
+    }).sort((a, b) => (b.m.entrada || b.m.primeraVez) - (a.m.entrada || a.m.primeraVez));
+    const filaNuevo = x => {
+      const des = desarrolloTotal(x.m);
+      const s = estadisticas(((D.historial || {})[x.m.tag] || []).filter(h => h.estado === 'Terminada'));
+      const desarrollo = des == null ? '<span class="gris">📈 desarrollo en un rato</span>'
+        : `<span class="${estadoHeroes(des).clase}">📈 ${des}% de desarrollo</span>`;
+      const guerras = s.guerras ? `<span class="${colorParticipacion(s.participacion)}">⚔️ ${s.usados}/${s.usados + s.perdidos} ataques en ${s.guerras} guerra${s.guerras > 1 ? 's' : ''}</span>`
+        : '<span class="gris">⚔️ sin guerras aún</span>';
+      return fila(x.m.tag, `<div class="nombre">${x.act.icono} ${esc(x.m.nombre)} <span class="gris">· TH${x.m.th}</span></div>
+        <div class="det">Llegó el ${fecha(x.m.entrada || x.m.primeraVez)} · ${desarrollo}</div>
+        <div class="det">${x.heroes == null ? '' : `<span class="${estadoHeroes(x.heroes).clase}">🦸 héroes ${x.heroes}%</span> · `}${guerras}</div>`,
+        des == null ? '' : `<span class="${estadoHeroes(des).clase}">${des}%</span>`);
+    };
+    return `<div class="card"><h2>🆕 Nuevos en el clan <span class="gris">(${nuevos.length})</span></h2>
+      <div class="nota">Los que llegaron en las últimas 2 semanas. El desarrollo compara sus héroes, tropas, hechizos, mascotas y máquinas de asedio con el máximo de su TH
+        (🟢 90% o más · 🟡 70% a 89% · 🔴 menos de 70%).</div>` +
+      (nuevos.length ? cuadro(nuevos.map(filaNuevo).join(''), nuevos.length) : '<div class="vacio">No ha llegado nadie en las últimas 2 semanas.</div>') + '</div>';
+  }
+
+  // ─── Altas y bajas: quién entró y quién se fue, por mes ───
+  let mesMovimientos = null;
+  function tarjetaMovimientos() {
+    const lista = D.movimientos || [];
+    let html = `<div class="card"><h2>🚪 Altas y bajas</h2>`;
+    if (!lista.length) return html + `<div class="vacio">Todavía no ha entrado ni salido nadie.</div></div>`;
+
+    const meses = [...new Set(lista.map(x => claveMes(x.fecha)))].sort().reverse();
+    if (!meses.includes(mesMovimientos)) mesMovimientos = meses[0];
+    const delMes = lista.filter(x => claveMes(x.fecha) === mesMovimientos).sort((a, b) => b.fecha - a.fecha);
+    const entraron = delMes.filter(x => x.tipo !== 'Se fue'), seFueron = delMes.filter(x => x.tipo === 'Se fue');
+    const balance = entraron.length - seFueron.length;
+    const enClan = new Set(D.miembros.map(x => x.tag));
+
+    const filaMov = x => {
+      const sigue = enClan.has(x.tag);
+      const extra = x.tipo === 'Volvió' ? ' · volvió' : '';
+      const contenido = `<div class="nombre">${esc(x.nombre)}</div>
+        <div class="det">${fecha(x.fecha)}${x.th ? ` · TH${x.th}` : ''}${extra}${x.tipo !== 'Se fue' && !sigue ? ' · <span class="rojo">ya no está</span>' : ''}${x.tipo === 'Se fue' && sigue ? ' · <span class="verde">ya volvió</span>' : ''}</div>`;
+      return sigue ? fila(x.tag, contenido, '') : `<div class="fila"><div class="izq">${contenido}</div></div>`;
+    };
+
+    html += `<label class="orden">Mes <select id="mesMovimientos">${meses.map(k =>
+        `<option value="${k}"${k === mesMovimientos ? ' selected' : ''}>${nombreMes(k)}</option>`).join('')}</select></label>
+      <div class="stats">
+        <div class="stat"><b class="verde">${entraron.length}</b><span>entraron</span></div>
+        <div class="stat"><b class="rojo">${seFueron.length}</b><span>se fueron</span></div>
+        <div class="stat"><b class="${balance > 0 ? 'verde' : balance < 0 ? 'rojo' : ''}">${balance > 0 ? '+' : ''}${balance}</b><span>balance</span></div>
+      </div>
+      <details open><summary>👋 Entraron (${entraron.length})</summary>${entraron.length ? cuadro(entraron.map(filaMov).join(''), entraron.length) : '<div class="vacio">Nadie.</div>'}</details>
+      <details open><summary>🚪 Se fueron (${seFueron.length})</summary>${seFueron.length ? cuadro(seFueron.map(filaMov).join(''), seFueron.length) : '<div class="vacio">Nadie.</div>'}</details>
+`;
+    return html + '</div>';
+  }
+
+  function pintarMiembros() {
+    const busquedaPrevia = $('buscar') ? $('buscar').value : '';
+    const todos = D.miembros.map(resumenMiembro);
+    const cuenta = k => todos.filter(FILTROS[k].cumple).length;
+
+    $('miembros').innerHTML = `<div class="card"><h2>👥 Miembros <span class="gris">(${todos.length})</span></h2>
+      <input class="buscar" id="buscar" type="search" placeholder="🔎 Buscar por nombre…" autocomplete="off">
+      <div class="filtros">${Object.keys(FILTROS).map(k =>
+        `<button data-filtro="${k}" class="${k === filtroMiembros ? 'on' : ''}">${FILTROS[k].texto} <span>${cuenta(k)}</span></button>`).join('')}</div>
+      <label class="orden">Ordenar por <select id="orden">${Object.keys(ORDENES).map(k =>
+        `<option value="${k}"${k === ordenMiembros ? ' selected' : ''}>${ORDENES[k].texto}</option>`).join('')}</select></label>
+      <div class="nota">🟢🟡🔴 actividad · ⚔️ guerras y 🏆 liga: % de ataques usados · 🦸 héroes: % del máximo de su TH · 🎁 donadas esta temporada · a la derecha, ataques perdidos. Toca un nombre para ver su perfil.</div>
+      <div id="listaMiembros"></div></div><div class="card" id="comparar"></div>` +
+      tarjetaGestion(todos) + tarjetaNuevos(todos) + tarjetaVeteranos(todos) + tarjetaColideres(todos) + tarjetaMovimientos();
+    pintarComparar();
+
+    $('buscar').value = busquedaPrevia;
+    if ($('mesMovimientos')) $('mesMovimientos').addEventListener('change', e => { mesMovimientos = e.target.value; pintarMiembros(); });
+    $('buscar').addEventListener('input', pintarListaMiembros);
+    $('orden').addEventListener('change', e => { ordenMiembros = e.target.value; pintarListaMiembros(); });
+    $('miembros').querySelectorAll('[data-filtro]').forEach(b => b.addEventListener('click', () => {
+      filtroMiembros = b.dataset.filtro;
+      $('miembros').querySelectorAll('[data-filtro]').forEach(x => x.classList.toggle('on', x === b));
+      pintarListaMiembros();
+    }));
+    pintarListaMiembros();
+  }
+
+  function pintarListaMiembros() {
+    const q = $('buscar').value.trim().toLowerCase();
+    const orden = ORDENES[ordenMiembros];
+    const lista = D.miembros.map(resumenMiembro)
+      .filter(FILTROS[filtroMiembros].cumple)
+      .filter(x => !q || x.m.nombre.toLowerCase().includes(q))
+      .sort((a, b) => orden.comparar(a, b) || a.m.nombre.localeCompare(b.m.nombre));
+
+    const pct = s => s.participacion == null ? '<span class="gris">—</span>'
+      : `<span class="${colorParticipacion(s.participacion)}">${s.participacion}%</span>`;
+    $('listaMiembros').innerHTML = lista.length ? lista.map(x => {
+      const der = x.perdidos
+        ? `<span class="rojo">${x.perdidos}</span><br><span class="gris" style="font-weight:400;font-size:12px">perdido${x.perdidos > 1 ? 's' : ''}</span>`
+        : x.participacion == null ? '<span class="gris">—</span>' : '<span class="verde">✅</span>';
+      return fila(x.m.tag,
+        `<div class="nombre">${x.act.icono} ${iconoLiga(x.m.ranked)}${esc(x.m.nombre)} <span class="gris">· ${esc(x.m.rol)}</span></div>
+         <div class="det">TH${x.m.th} · ⚔️ ${pct(x.guerra)} · 🏆 ${pct(x.liga)} · 🦸 ${x.heroes == null ? '<span class="gris">—</span>'
+           : `<span class="${estadoHeroes(x.heroes).clase}">${x.heroes}%</span>`} · 🎁 ${x.m.donadas}${x.m.preferencia === 'Fuera' ? ' · <span class="rojo">🚫 pref. fuera</span>' : ''}</div>
+         ${esSecundaria(x.m.tag) ? `<div class="det"><span class="oro">${textoMulticuenta(x.m.tag)}</span></div>` : ''}`,
+        der);
+    }).join('') : `<div class="vacio">Nadie coincide con la búsqueda.</div>`;
+    marcarSeleccion();
+  }
+
+  const miles = n => Number(n || 0).toLocaleString('es');
+
+  // ─── Gráficos ───
+  // Barras de una sola serie hechas con HTML (se adaptan al ancho y el texto no se deforma). Cada barra muestra
+  // su detalle al tocarla o pasar el mouse, y "Ver tabla" muestra los mismos datos sin depender del gráfico.
+  // datos: [{ etiqueta, valor, tip }] · tip: primera línea = valor destacado, resto = detalle
+  function graficoBarras({ datos, maximo, marcas, formato, columnas }) {
+    if (!datos.length) return '<div class="vacio">Todavía no hay datos.</div>';
+    const alto = v => `${Math.max(0, Math.min(100, v / maximo * 100))}%`;
+    const ultimo = datos.length - 1;
+    // Unas 6 etiquetas en el eje, sin que se pisen
+    const cada = Math.ceil(datos.length / 6);
+    const conEtiqueta = i => i === ultimo || (i % cada === 0 && ultimo - i >= cada);
+    return `<div class="grafico">
+      <div class="g-area">
+        ${marcas.map(v => `<div class="g-linea" style="bottom:${alto(v)}"><span>${formato(v)}</span></div>`).join('')}
+        <div class="g-barras">${datos.map((d, i) => `<button class="g-barra" style="--h:${alto(d.valor)}" data-tip="${esc(d.tip)}" aria-label="${esc(d.tip)}"><span></span>${
+          i === ultimo ? `<em class="g-valor">${formato(d.valor)}</em>` : ''}</button>`).join('')}</div>
+      </div>
+      <div class="g-ejes">${datos.map((d, i) => `<span>${conEtiqueta(i) ? esc(d.etiqueta) : ''}</span>`).join('')}</div>
+      <details><summary>Ver tabla</summary><table><tr>${columnas.map(c => `<th>${c.titulo}</th>`).join('')}</tr>${
+        datos.map(d => `<tr>${columnas.map(c => `<td>${c.valor(d)}</td>`).join('')}</tr>`).join('')}</table></details>
+    </div>`;
+  }
+
+  // Máximo "redondo" para el eje: 7.300 → 8.000
+  function maximoRedondo(valores) {
+    const m = Math.max(1, ...valores);
+    const paso = Math.pow(10, Math.floor(Math.log10(m)));
+    return Math.ceil(m / paso) * paso;
+  }
+
+  function mostrarTip(barra) {
+    const tip = $('tip');
+    const [titulo, ...resto] = barra.dataset.tip.split('\n');
+    const b = document.createElement('b');
+    b.textContent = titulo;
+    tip.textContent = '';
+    tip.append(b, resto.join('\n'));
+    tip.hidden = false;
+    const marca = barra.firstElementChild.getBoundingClientRect();
+    const t = tip.getBoundingClientRect();
+    tip.style.left = Math.min(window.innerWidth - t.width - 8, Math.max(8, marca.left + marca.width / 2 - t.width / 2)) + 'px';
+    tip.style.top = Math.max(8, marca.top - t.height - 10) + 'px';
+    document.querySelectorAll('.g-barra.activa').forEach(x => x.classList.remove('activa'));
+    barra.classList.add('activa');
+  }
+
+  function ocultarTip() {
+    $('tip').hidden = true;
+    document.querySelectorAll('.g-barra.activa').forEach(x => x.classList.remove('activa'));
+  }
+
+  // ─── Pestaña Capital ───
+  // Dos vistas: el fin de semana actual (o el último) con los aportes, y el historial con el gráfico y los anteriores
+  let vistaCapital = 'actual';
+  let finCapital = 1;
+
+  function pintarCapital() {
+    const fines = D.capital || [];
+    const selector = `<div class="segmentado">
+      <button data-vista-capital="actual" class="${vistaCapital === 'actual' ? 'on' : ''}">🏰 Actual</button>
+      <button data-vista-capital="historial" class="${vistaCapital === 'historial' ? 'on' : ''}">📚 Historial</button></div>`;
+    if (!fines.length) {
+      $('capital').innerHTML = selector + `<div class="card"><div class="vacio">Todavía no hay asaltos de capital para mostrar.</div></div>`;
+      return;
+    }
+    $('capital').innerHTML = selector + (vistaCapital === 'actual' ? htmlCapitalActual(fines) : htmlCapitalHistorial(fines));
+    if ($('finCapital')) $('finCapital').addEventListener('change', e => { finCapital = Number(e.target.value); pintarCapital(); });
+    marcarSeleccion();
+  }
+
+  // Actual: el fin de semana más reciente, quiénes no participaron y los aportes a la capital
+  function htmlCapitalActual(fines) {
+    const f = fines[0];
+    const participaron = new Set(f.participantes.map(p => p.tag));
+    const ausentes = D.miembros.filter(m => !participaron.has(m.tag)).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    let html = resumenFinDeSemana(f, '') + rankingFinDeSemana(f, ausentes);
+
+    // Aportes a la capital hechos estando en el clan
+    const aportan = D.miembros.filter(m => m.aporteCapital > 0).sort((a, b) => b.aporteCapital - a.aporteCapital);
+    html += `<div class="card"><h2>🧱 Aportes a la capital</h2>
+      <div class="nota">Solo lo aportado estando en Pollos Hermanos, contado desde el ${D.aportesDesde ? fecha(D.aportesDesde) : 'que empezamos a contarlos'}.
+        El juego muestra el total de toda la vida del jugador, incluidos sus clanes anteriores.</div>` +
+      (aportan.length ? cuadro(aportan.map((m, i) => fila(m.tag,
+        `<div class="nombre"><span class="pos">${i + 1}.</span>${esc(m.nombre)}</div>`, miles(m.aporteCapital), 'oro')).join(''), aportan.length)
+        : '<div class="vacio">Todavía nadie ha aportado.</div>') + '</div>';
+    return html;
+  }
+
+  // Historial: el gráfico de todos los fines de semana y el detalle de uno anterior a elección
+  function htmlCapitalHistorial(fines) {
+    const historia = fines.slice().reverse();
+    const maximo = maximoRedondo(historia.map(c => c.oro || 0));
+    const corto = v => v >= 1000 ? `${Math.round(v / 1000)}k` : String(v);
+    let html = `<div class="card"><h2>📈 Oro saqueado por fin de semana</h2><div class="nota">Toca una barra para ver el detalle.</div>` +
+      graficoBarras({
+        datos: historia.map(c => ({
+          etiqueta: fecha(c.inicio), valor: c.oro || 0, c,
+          tip: `${miles(c.oro)} de oro\n${c.participantes.length} participantes · ${c.ataques != null ? c.ataques : suma(c.participantes, p => p.ataques)} ataques\nFin de semana del ${fecha(c.inicio)}`,
+        })),
+        maximo, marcas: [0, maximo / 2, maximo], formato: corto,
+        columnas: [
+          { titulo: 'Fin de semana', valor: d => fecha(d.c.inicio) },
+          { titulo: 'Oro', valor: d => miles(d.valor) },
+          { titulo: 'Participantes', valor: d => d.c.participantes.length },
+        ],
+      }) + '</div>';
+
+    const anteriores = fines.slice(1);
+    if (!anteriores.length) return html + `<div class="card"><div class="vacio">Todavía no hay fines de semana anteriores registrados.</div></div>`;
+    if (finCapital < 1 || finCapital >= fines.length) finCapital = 1;
+    const selector = `<select class="selector" id="finCapital">${anteriores.map((c, i) =>
+      `<option value="${i + 1}"${i + 1 === finCapital ? ' selected' : ''}>Fin de semana del ${fecha(c.inicio)} al ${fecha(c.fin)}</option>`).join('')}</select>`;
+    const f = fines[finCapital];
+    return html + resumenFinDeSemana(f, selector) + rankingFinDeSemana(f, []);
+  }
+
+  // Resumen de un fin de semana de asaltos (con un selector opcional para elegir otro)
+  function resumenFinDeSemana(f, selector) {
+    const part = f.participantes;
+    return `<div class="card">
+      <span class="chip ${f.estado === 'En curso' ? 'vivo' : ''}">${esc(f.estado || '')}</span>
+      <h2>🏰 Asaltos de la capital</h2>
+      ${selector || `<div class="sub">Fin de semana del ${fecha(f.inicio)} al ${fecha(f.fin)}</div>`}
+      <div class="stats">
+        <div class="stat"><b class="oro">${miles(f.oro != null ? f.oro : suma(part, p => p.oro))}</b><span>oro saqueado</span></div>
+        <div class="stat"><b>${f.ataques != null ? f.ataques : suma(part, p => p.ataques)}</b><span>ataques</span></div>
+        <div class="stat"><b>${part.length}</b><span>participantes</span></div>
+      </div>
+      ${f.distritos != null ? `<div class="stats">
+        <div class="stat"><b>${f.distritos}</b><span>distritos destruidos</span></div>
+        <div class="stat"><b>${f.raids}</b><span>capitales completas</span></div>
+        <div class="stat"><b class="oro">${f.estado === 'En curso' && !f.medallas ? '—' : miles(f.medallas)}</b><span>medallas por jugador${
+          f.estado === 'En curso' && !f.medallas ? ' (al terminar)' : ''}</span></div>
+      </div>` : ''}</div>`;
+  }
+
+  // Ranking de un fin de semana por oro saqueado; `ausentes` solo se muestra en el fin de semana actual
+  function rankingFinDeSemana(f, ausentes) {
+    const part = f.participantes.slice().sort((a, b) => b.oro - a.oro);
+    let html = `<div class="card"><h2>🏅 Ranking del fin de semana</h2>
+      <div class="nota">Por oro de capital saqueado.</div>` +
+      (part.length ? cuadro(part.map((p, i) => fila(p.tag,
+        `<div class="nombre"><span class="pos">${i + 1}.</span>${esc(p.nombre)}</div>
+         <div class="det"><span class="${p.ataques < p.limite ? 'amarillo' : ''}">${p.ataques < p.limite ? '⚠️ ' : ''}${p.ataques}/${p.limite} ataques</span>${
+           p.ataques ? ` · ${miles(Math.round(p.oro / p.ataques))} por ataque` : ''}</div>`,
+        miles(p.oro), 'oro')).join(''), part.length) : '<div class="vacio">Nadie ha atacado todavía.</div>');
+    if (ausentes.length) {
+      html += `<details><summary>No participaron (${ausentes.length} de los miembros actuales)</summary>` + cuadro(ausentes.map(m => fila(m.tag,
+        `<div class="nombre">${esc(m.nombre)}</div><div class="det">${esc(m.rol)} · TH${m.th}</div>`, '—', 'gris')).join(''), ausentes.length) + '</details>';
+    }
+    return html + '</div>';
+  }
+
+  // ─── Pestaña Clan: rendimiento y MVP del mes ───
+  const claveMes = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const nombreMes = k => { const [a, m] = k.split('-'); return new Date(+a, +m - 1, 15).toLocaleDateString('es', { month: 'long', year: 'numeric' }); };
+  let mesMvp = null;
+
+  function pintarClan() {
+    const guerras = D.resumenGuerras || [];
+    const tipo = w => w.tipo === 'Liga' ? '🏆 Liga' : '⚔️ Guerra';
+    const columnasGuerra = ultima => [
+      { titulo: 'Fecha', valor: d => fecha(d.w.inicio) },
+      { titulo: 'Tipo', valor: d => tipo(d.w) },
+      { titulo: 'Rival', valor: d => esc(d.w.rival) },
+      { titulo: 'Ataques', valor: d => `${d.w.usados}/${d.w.disponibles}` },
+      ultima,
+    ];
+
+    let html = `<div class="card"><h2>📈 Rendimiento del clan</h2>
+      <div class="nota">Últimas ${guerras.length} guerras terminadas (normales y rondas de liga), de la más antigua a la más reciente. Toca una barra para ver el detalle.</div>
+      <h3>Participación</h3><div class="nota">% de ataques usados en cada guerra.</div>` +
+      graficoBarras({
+        datos: guerras.map(w => {
+          const p = w.disponibles ? Math.round(w.usados / w.disponibles * 100) : 0;
+          return { w, etiqueta: fecha(w.inicio), valor: p,
+            tip: `${p}% de ataques usados\n${w.usados}/${w.disponibles} ataques · ${w.estrellas}★\nvs ${w.rival}\n${fecha(w.inicio)} · ${tipo(w)}` };
+        }),
+        maximo: 100, marcas: [0, 50, 100], formato: v => `${v}%`,
+        columnas: columnasGuerra({ titulo: 'Participación', valor: d => `${d.valor}%` }),
+      }) +
+      `<h3>Estrellas por ataque</h3><div class="nota">Promedio de estrellas de los ataques usados en cada guerra.</div>` +
+      graficoBarras({
+        datos: guerras.map(w => {
+          const v = w.usados ? Math.round(w.estrellas / w.usados * 10) / 10 : 0;
+          return { w, etiqueta: fecha(w.inicio), valor: v,
+            tip: `${v}★ por ataque\n${w.estrellas}★ en ${w.usados} ataques\nvs ${w.rival}\n${fecha(w.inicio)} · ${tipo(w)}` };
+        }),
+        maximo: 3, marcas: [0, 1, 2, 3], formato: v => `${v}★`,
+        columnas: columnasGuerra({ titulo: '★ por ataque', valor: d => `${d.valor}★` }),
+      }) + '</div>';
+
+    // Orden: lo más reciente y lo que motiva primero; los gráficos de rendimiento al final
+    $('clan').innerHTML = tarjetaNovedades() + tarjetaMesVsMes(guerras) + tarjetaMvp(guerras) + tarjetaRanked() + tarjetaRecords(guerras) + html;
+    $('mesMvp').addEventListener('change', e => { mesMvp = e.target.value; pintarClan(); });
+    marcarSeleccion();
+  }
+
+  // ─── Novedades del clan ───
+  // Las detecta el servidor cada hora comparando con la consulta anterior, más los resultados de guerra
+  function textoNovedad(n) {
+    const d = n.detalle || {};
+    const quien = `<b>${esc(n.nombre)}</b>`;
+    switch (n.tipo) {
+      case 'th': return ['🎉', `${quien} subió a TH${d.th}`];
+      case 'heroe': {
+        const max = maximoEnTH(d.heroe, d.th);
+        const nombre = MAXIMOS[d.heroe] ? MAXIMOS[d.heroe].n : d.heroe;
+        return max && d.nivel >= max
+          ? ['👑', `${quien} llevó ${esc(nombre)} al nivel ${d.nivel}: <span class="verde">¡el máximo de TH${d.th}!</span>`]
+          : ['🦸', `${quien} subió ${esc(nombre)} a nivel ${d.nivel}`];
+      }
+      case 'entro': return ['👋', `Entró ${quien}${d.th ? ` (TH${d.th})` : ''}`];
+      case 'volvio': return ['🔁', `Volvió ${quien}`];
+      case 'salio': return ['🚪', `Se fue ${quien}`];
+      case 'rol': return ['⭐', `${quien} pasó de ${esc(d.antes)} a ${esc(d.ahora)}`];
+      case 'guerra': {
+        const info = RESULTADO[d.resultado] || { icono: '⚔️', texto: 'Terminó' };
+        return [info.icono, `<b>${info.texto}</b> en ${esc(d.titulo)} vs ${esc(d.rival)}: ${d.estrellas}★ a ${d.estrellasRival}★${
+          d.sinAtacar ? ` · <span class="rojo">${d.sinAtacar} sin atacar</span>` : ''}`];
+      }
+      default: return ['•', esc(n.tipo)];
+    }
+  }
+
+  // Funciona como canal de anuncios: solo lo de los últimos días (el registro completo queda en la hoja)
+  const DIAS_NOVEDADES = 3;
+  function tarjetaNovedades() {
+    const lista = (D.novedades || []).filter(n => n.fecha && Date.now() - n.fecha < DIAS_NOVEDADES * 864e5);
+    const filaNovedad = n => {
+      const [icono, texto] = textoNovedad(n);
+      const contenido = `<div class="nombre" style="white-space:normal">${icono} ${texto}</div>`;
+      const cuando = `<span class="gris" style="font-weight:400;font-size:12px">${n.fecha ? hace(n.fecha) : ''}</span>`;
+      return n.tag ? fila(n.tag, contenido, cuando) : `<div class="fila"><div class="izq">${contenido}</div><div class="der">${cuando}</div></div>`;
+    };
+    let html = `<div class="card"><h2>📰 Novedades del clan</h2>
+      <div class="nota">Lo de los últimos ${DIAS_NOVEDADES} días: subidas de TH, mejoras de héroes, entradas, salidas, cambios de rol y resultados de guerra.</div>`;
+    if (!lista.length) return html + `<div class="vacio">Nada nuevo en los últimos ${DIAS_NOVEDADES} días.</div></div>`;
+    // Cuadro de alto fijo: si hay muchas, se desliza dentro de él en vez de alargar la página
+    html += `<div class="lista-scroll">${lista.map(filaNovedad).join('')}</div>`;
+    if (lista.length > 7) html += `<div class="nota">↕️ ${lista.length} novedades · desliza dentro del cuadro para ver más.</div>`;
+    return html + '</div>';
+  }
+
+  // ─── Este mes vs el anterior ───
+  function tarjetaMesVsMes(guerras) {
+    const ahora = new Date();
+    const mesActual = claveMes(ahora.getTime());
+    const mesAnterior = claveMes(new Date(ahora.getFullYear(), ahora.getMonth() - 1, 15).getTime());
+    const resultados = [...(D.historialNormal || []), ...(D.temporadasLiga || []).flatMap(t => t.rondas)]
+      .filter(w => w.marcador && w.marcador.resultado);
+
+    const datosMes = k => {
+      const g = guerras.filter(w => claveMes(w.inicio) === k);
+      const usados = suma(g, w => w.usados), disp = suma(g, w => w.disponibles);
+      const res = resultados.filter(w => claveMes(w.inicio) === k);
+      return {
+        guerras: g.length,
+        participacion: disp ? Math.round(usados / disp * 100) : null,
+        promedio: usados ? Math.round(suma(g, w => w.estrellas) / usados * 10) / 10 : null,
+        victorias: res.filter(w => w.marcador.resultado === 'victoria').length,
+        derrotas: res.filter(w => w.marcador.resultado === 'derrota').length,
+        oro: suma((D.capital || []).filter(c => claveMes(c.inicio) === k), c => c.oro || 0),
+      };
+    };
+    const a = datosMes(mesActual), b = datosMes(mesAnterior);
+    // ▲ verde si mejoró, ▼ rojo si empeoró (en derrotas, bajar es mejorar)
+    const delta = (x, y, menosEsMejor) => {
+      if (x == null || y == null || x === y) return '<span class="gris">=</span>';
+      const mejor = menosEsMejor ? x < y : x > y;
+      return `<span class="${mejor ? 'verde' : 'rojo'}">${x > y ? '▲' : '▼'}</span>`;
+    };
+    const ver = (v, sufijo) => v == null ? '—' : `${v}${sufijo || ''}`;
+    const filas = [
+      ['⚔️ Guerras jugadas', a.guerras, b.guerras, '', false, true],
+      ['🎯 Participación', a.participacion, b.participacion, '%'],
+      ['⭐ Estrellas por ataque', a.promedio, b.promedio, '★'],
+      ['🏆 Victorias', a.victorias, b.victorias, ''],
+      ['💀 Derrotas', a.derrotas, b.derrotas, '', true],
+      ['🏰 Oro de capital', a.oro, b.oro, ''],
+    ];
+    return `<div class="card"><h2>📊 Este mes vs el anterior</h2>
+      <table class="tabla-th"><tr><th></th><th>${nombreMes(mesActual).split(' ')[0]}</th><th>${nombreMes(mesAnterior).split(' ')[0]}</th><th></th></tr>${
+        filas.map(([nombre, x, y, sufijo, menosEsMejor, neutro]) => `<tr><td style="text-align:left">${nombre}</td>
+          <td><b>${nombre.includes('Oro') ? miles(x) : ver(x, sufijo)}</b></td><td class="gris">${nombre.includes('Oro') ? miles(y) : ver(y, sufijo)}</td>
+          <td>${neutro ? '' : delta(x, y, menosEsMejor)}</td></tr>`).join('')}</table>
+      <div class="nota">El mes actual todavía va en curso.</div></div>`;
+  }
+
+  // ─── Récords del clan (dentro de lo registrado) ───
+  function tarjetaRecords(guerras) {
+    const records = [];
+    const tipo = w => w.tipo === 'Liga' ? 'liga' : 'guerra';
+
+    const masEstrellas = guerras.slice().sort((a, b) => b.estrellas - a.estrellas)[0];
+    if (masEstrellas) records.push(['⭐', 'Más estrellas en una guerra', `${masEstrellas.estrellas}★`, `vs ${esc(masEstrellas.rival)} · ${fecha(masEstrellas.inicio)} · ${tipo(masEstrellas)}`]);
+
+    const pct = w => w.disponibles ? w.usados / w.disponibles : 0;
+    const mejorPart = guerras.slice().sort((a, b) => pct(b) - pct(a) || b.inicio - a.inicio)[0];
+    if (mejorPart) records.push(['🎯', 'Mejor participación', `${Math.round(pct(mejorPart) * 100)}%`, `vs ${esc(mejorPart.rival)} · ${fecha(mejorPart.inicio)} · ${tipo(mejorPart)}`]);
+
+    // Racha de victorias más larga (guerras normales y rondas de liga con marcador registrado)
+    const conResultado = [...(D.historialNormal || []), ...(D.temporadasLiga || []).flatMap(t => t.rondas)]
+      .filter(w => w.marcador && w.marcador.resultado).sort((a, b) => a.inicio - b.inicio);
+    let racha = 0, mejorRacha = 0, finRacha = null;
+    conResultado.forEach(w => {
+      racha = w.marcador.resultado === 'victoria' ? racha + 1 : 0;
+      if (racha > mejorRacha) { mejorRacha = racha; finRacha = w; }
+    });
+    if (mejorRacha) records.push(['🔥', 'Racha de victorias más larga', `${mejorRacha}`, `hasta vs ${esc(finRacha.rival)} · ${fecha(finRacha.inicio)}`]);
+
+    // Mejor ataque: 3 estrellas contra el TH más alto respecto al propio (luego, más destrucción)
+    const ataques = [...(D.historialNormal || []), ...(D.temporadasLiga || []).flatMap(t => t.rondas)]
+      .flatMap(w => w.jugadores.flatMap(j => (j.detalle || []).map(([pos, th, estrellas, destruccion]) =>
+        ({ j, w, th, estrellas, destruccion, diferencia: (th || 0) - j.th }))));
+    const mejorAtaque = ataques.sort((a, b) => b.estrellas - a.estrellas || b.diferencia - a.diferencia || b.destruccion - a.destruccion)[0];
+    if (mejorAtaque) {
+      records.push(['💥', 'Mejor ataque', `${'★'.repeat(mejorAtaque.estrellas)}`,
+        `${esc(mejorAtaque.j.nombre)} (TH${mejorAtaque.j.th}) a un TH${mejorAtaque.th} · ${mejorAtaque.destruccion}% · vs ${esc(mejorAtaque.w.rival)}`, mejorAtaque.j.tag]);
+    }
+
+    // Capital: el mayor botín individual y el mejor fin de semana del clan
+    const botines = (D.capital || []).flatMap(c => c.participantes.map(p => Object.assign({ c }, p)));
+    const mayorBotin = botines.sort((a, b) => b.oro - a.oro)[0];
+    if (mayorBotin) records.push(['🏰', 'Mayor botín de capital', miles(mayorBotin.oro), `${esc(mayorBotin.nombre)} · fin de semana del ${fecha(mayorBotin.c.inicio)}`, mayorBotin.tag]);
+    const mejorFinde = (D.capital || []).slice().sort((a, b) => (b.oro || 0) - (a.oro || 0))[0];
+    if (mejorFinde) {
+      records.push(['💰', 'Mejor fin de semana de capital', miles(mejorFinde.oro),
+        `${mejorFinde.participantes.length ? `${mejorFinde.participantes.length} participantes · ` : ''}fin de semana del ${fecha(mejorFinde.inicio)}`]);
+    }
+
+    if (!records.length) return '';
+    return `<div class="card"><h2>🏆 Récords del clan</h2><div class="nota">Lo mejor del clan desde que llevamos la cuenta.</div>` +
+      records.map(([icono, titulo, valor, detalle, tag]) => {
+        const izq = `<div class="nombre">${icono} ${titulo}</div><div class="det">${detalle}</div>`;
+        return tag ? fila(tag, izq, valor, 'oro') : `<div class="fila"><div class="izq">${izq}</div><div class="der oro">${valor}</div></div>`;
+      }).join('') + '</div>';
+  }
+
+  // MVP del mes: los que más destacaron en guerras, liga y capital durante el mes elegido
+  function tarjetaMvp(guerras) {
+    const actual = claveMes(Date.now());
+    const fechas = [Date.now(), ...guerras.map(w => w.inicio), ...(D.capital || []).map(c => c.inicio)].filter(Boolean);
+    const meses = [...new Set(fechas.map(claveMes))].sort().reverse();
+    if (!meses.includes(mesMvp)) mesMvp = meses[0];
+    const mes = mesMvp;
+
+    const ranking = D.miembros.map(m => {
+      const h = ((D.historial || {})[m.tag] || []).filter(x => x.estado === 'Terminada' && x.inicio && claveMes(x.inicio) === mes);
+      const s = estadisticas(h);
+      const destruccion = suma(h, x => (x.destruccion || 0) * Math.min(x.usados, x.disponibles));
+      const capital = (D.capital || []).filter(c => claveMes(c.inicio) === mes)
+        .map(c => c.participantes.find(p => p.tag === m.tag)).filter(Boolean);
+      return { m, s, destruccion, oro: suma(capital, p => p.oro), ataquesCapital: suma(capital, p => p.ataques) };
+    });
+
+    const categorias = [
+      { titulo: '🏆 MVP de guerra · más estrellas', valor: x => `${x.s.estrellas}★`,
+        det: x => `${x.s.usados}/${x.s.usados + x.s.perdidos} ataques · ${x.s.promedio}★ por ataque`,
+        lista: ranking.filter(x => x.s.estrellas > 0).sort((a, b) => b.s.estrellas - a.s.estrellas || b.destruccion - a.destruccion) },
+      { titulo: '⭐ Mejor promedio · mínimo 3 ataques', valor: x => `${x.s.promedio}★`,
+        det: x => `${x.s.estrellas}★ en ${x.s.usados} ataques`,
+        lista: ranking.filter(x => x.s.usados >= 3).sort((a, b) => Number(b.s.promedio) - Number(a.s.promedio) || b.s.usados - a.s.usados) },
+      { titulo: '🎯 Nunca falla · usó todos sus ataques', valor: x => `${x.s.usados} ataques`,
+        det: x => `${x.s.guerras} guerra${x.s.guerras > 1 ? 's' : ''} · ${x.s.estrellas}★`,
+        lista: ranking.filter(x => x.s.usados > 0 && x.s.perdidos === 0).sort((a, b) => b.s.usados - a.s.usados || b.s.estrellas - a.s.estrellas) },
+      { titulo: '🏰 Rey de la capital · más oro saqueado', valor: x => miles(x.oro),
+        det: x => `${x.ataquesCapital} ataques · ${miles(Math.round(x.oro / Math.max(1, x.ataquesCapital)))} por ataque`,
+        lista: ranking.filter(x => x.oro > 0).sort((a, b) => b.oro - a.oro) },
+    ];
+    if (mes === actual) {
+      categorias.push({ titulo: '🎁 Mejor donador · esta temporada', valor: x => miles(x.m.donadas),
+        det: x => `recibió ${miles(x.m.recibidas)}`,
+        lista: ranking.filter(x => x.m.donadas > 0).sort((a, b) => b.m.donadas - a.m.donadas) });
+    }
+
+    // Números del clan en el mes
+    const delMes = guerras.filter(w => claveMes(w.inicio) === mes);
+    const disponibles = suma(delMes, w => w.disponibles);
+    const oroMes = suma((D.capital || []).filter(c => claveMes(c.inicio) === mes), c => c.oro || 0);
+
+    return `<div class="card"><h2>🏅 MVP del mes</h2>
+      <select class="selector" id="mesMvp">${meses.map(k => `<option value="${k}"${k === mes ? ' selected' : ''}>${nombreMes(k)}</option>`).join('')}</select>
+      <div class="stats">
+        <div class="stat"><b>${delMes.length}</b><span>guerras</span></div>
+        <div class="stat"><b class="${disponibles ? colorParticipacion(Math.round(suma(delMes, w => w.usados) / disponibles * 100)) : ''}">${
+          disponibles ? Math.round(suma(delMes, w => w.usados) / disponibles * 100) + '%' : '—'}</b><span>participación</span></div>
+        <div class="stat"><b class="oro">${suma(delMes, w => w.estrellas)}★</b><span>estrellas</span></div>
+        <div class="stat"><b class="oro">${oroMes >= 1000 ? Math.round(oroMes / 1000) + 'k' : oroMes}</b><span>oro de capital</span></div>
+      </div>` +
+      categorias.map(c => {
+        const [primero, ...resto] = c.lista;
+        return `<div class="mvp"><h3>${c.titulo}</h3>${primero
+          ? fila(primero.m.tag, `<div class="nombre">🥇 ${esc(primero.m.nombre)}</div><div class="det">${c.det(primero)}</div>`, c.valor(primero), 'oro') +
+            (resto.length ? `<div class="otros">${resto.slice(0, 2).map((x, i) => `${i ? '🥉' : '🥈'} ${esc(x.m.nombre)} · ${c.valor(x)}`).join(' &nbsp; ')}</div>` : '')
+          : '<div class="otros">Sin datos este mes.</div>'}</div>`;
+      }).join('') + '</div>';
+  }
+
+  // ─── Perfil del jugador ───
+  function estadisticas(lista) {
+    const disp = suma(lista, x => x.disponibles);
+    const usados = suma(lista, x => Math.min(x.usados, x.disponibles));
+    const estrellas = suma(lista, x => x.estrellas);
+    return {
+      guerras: lista.length, usados, perdidos: disp - usados, estrellas,
+      participacion: disp ? Math.round(usados / disp * 100) : null,
+      promedio: usados ? (estrellas / usados).toFixed(1) : null,
+    };
+  }
+
+  // Participación (% de ataques usados): 🔴 menos de 40% · 🟡 40% a 79% · 🟢 80% o más (se usa en toda la app)
+  const PART_VERDE = 80, PART_AMARILLO = 40;
+  const colorParticipacion = p => p >= PART_VERDE ? 'verde' : p >= PART_AMARILLO ? 'amarillo' : 'rojo';
+
+  // ─── Niveles máximos por TH ───
+  // Para cada elemento: c = categoría, n = nombre en español, m = nivel máximo en TH1, TH2, ... (0 = no disponible).
+  // Se regenera con herramientas/generar_maximos.py cuando sale un TH nuevo.
+  // MAXIMOS-INICIO (generado por herramientas/generar_maximos.py, no editar a mano)
+  const MAXIMOS = {"Archer Queen":{"c":"heroe","n":"Reina Arquera","m":[0,0,0,0,0,0,0,10,30,40,50,65,75,85,90,95,100,110],"i":"heroes/archer-queen/icon.png"},"Barbarian King":{"c":"heroe","n":"Rey Bárbaro","m":[0,0,0,0,0,0,10,20,30,40,50,65,75,85,90,95,100,110],"i":"heroes/barbarian-king/icon.png"},"Dragon Duke":{"c":"heroe","n":"Duque Dragón","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,15,20,25],"i":"heroes/dragon-duke/icon.png"},"Grand Warden":{"c":"heroe","n":"Gran Centinela","m":[0,0,0,0,0,0,0,0,0,0,20,40,50,60,65,70,75,85],"i":"heroes/grand-warden/icon.png"},"Minion Prince":{"c":"heroe","n":"Príncipe Esbirro","m":[0,0,0,0,0,0,0,0,10,20,30,40,50,60,70,80,90,95],"i":"heroes/minion-prince/icon.png"},"Royal Champion":{"c":"heroe","n":"Campeona Real","m":[0,0,0,0,0,0,0,0,0,0,0,0,25,30,40,45,50,55],"i":"heroes/royal-champion/icon.png"},"Angry Jelly":{"c":"mascota","n":"Gelatina Furiosa","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,10],"i":"pets/angry-jelly/icon.png"},"Diggy":{"c":"mascota","n":"Diggy","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,10,15],"i":"pets/diggy/icon.png"},"Electro Owl":{"c":"mascota","n":"Búho Eléctrico","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,15,15,15],"i":"pets/electro-owl/icon.png"},"Frosty":{"c":"mascota","n":"Frosty","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,15,15],"i":"pets/frosty/icon.png"},"Greedy Raven":{"c":"mascota","n":"Cuervo Codicioso","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10],"i":"pets/greedy-raven/icon.png"},"L.A.S.S.I":{"c":"mascota","n":"L.A.S.S.I","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,10,15,15,15,15],"i":"pets/lassi/icon.png"},"Mighty Yak":{"c":"mascota","n":"Yak Poderoso","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,10,15,15,15,15],"i":"pets/mighty-yak/icon.png"},"Phoenix":{"c":"mascota","n":"Fénix","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,10,10],"i":"pets/phoenix/icon.png"},"Poison Lizard":{"c":"mascota","n":"Lagarto Venenoso","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,15,15],"i":"pets/poison-lizard/icon.png"},"Sneezy":{"c":"mascota","n":"Sneezy","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,10],"i":"pets/sneezy/icon.png"},"Spirit Fox":{"c":"mascota","n":"Zorro Espiritual","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,10],"i":"pets/spirit-fox/icon.png"},"Unicorn":{"c":"mascota","n":"Unicornio","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,10,10,10,15,15],"i":"pets/unicorn/icon.png"},"Battle Blimp":{"c":"asedio","n":"Globo Bélico","m":[0,0,0,0,0,0,0,0,0,0,0,3,4,4,5,5,5,6],"i":"siege-machines/battle-blimp/icon.png"},"Battle Drill":{"c":"asedio","n":"Taladro de Batalla","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,5,6],"i":"siege-machines/battle-drill/icon.png"},"Flame Flinger":{"c":"asedio","n":"Lanzallamas","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,5,5,5],"i":"siege-machines/flame-flinger/icon.png"},"Log Launcher":{"c":"asedio","n":"Lanzatroncos","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,4,4,5,5,6],"i":"siege-machines/log-launcher/icon.png"},"Siege Barracks":{"c":"asedio","n":"Cuartel de Asedio","m":[0,0,0,0,0,0,0,0,0,0,0,0,4,4,4,5,5,6],"i":"siege-machines/siege-barracks/icon.png"},"Sky Wagon":{"c":"asedio","n":"Carro Celeste","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,4],"i":"siege-machines/sky-wagon/icon.png"},"Stone Slammer":{"c":"asedio","n":"Lanzapiedras","m":[0,0,0,0,0,0,0,0,0,0,0,0,4,4,5,5,6,6],"i":"siege-machines/stone-slammer/icon.png"},"Troop Launcher":{"c":"asedio","n":"Lanzatropas","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,4],"i":"siege-machines/troop-launcher/icon.png"},"Wall Wrecker":{"c":"asedio","n":"Destructor de Muros","m":[0,0,0,0,0,0,0,0,0,0,0,3,4,4,5,5,6,6],"i":"siege-machines/wall-wrecker/icon.png"},"Angry Spell":{"c":"hechizo","n":"Hechizo de Ira","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,4],"i":"spells/angry-spell/icon.png"},"Bat Spell":{"c":"hechizo","n":"Hechizo de Murciélagos","m":[0,0,0,0,0,0,0,0,0,3,4,5,5,5,6,6,8,8],"i":"spells/bat-spell/icon.png"},"Clone Spell":{"c":"hechizo","n":"Hechizo de Clonación","m":[0,0,0,0,0,0,0,0,1,3,5,5,6,7,8,8,8,9],"i":"spells/clone-spell/icon.png"},"Earthquake Spell":{"c":"hechizo","n":"Hechizo de Terremoto","m":[0,0,0,0,0,0,0,2,3,4,5,5,5,6,6,7,8,8],"i":"spells/earthquake-spell/icon.png"},"Freeze Spell":{"c":"hechizo","n":"Hechizo de Hielo","m":[0,0,0,0,0,0,0,1,2,5,6,7,7,7,7,7,7,8],"i":"spells/freeze-spell/icon.png"},"Haste Spell":{"c":"hechizo","n":"Hechizo de Celeridad","m":[0,0,0,0,0,0,0,0,2,4,5,5,5,5,5,5,7,7],"i":"spells/haste-spell/icon.png"},"Healing Spell":{"c":"hechizo","n":"Hechizo de Curación","m":[0,0,0,0,0,3,4,5,6,7,7,7,8,8,9,10,12,12],"i":"spells/healing-spell/icon.png"},"Ice Block Spell":{"c":"hechizo","n":"Hechizo de Bloque de Hielo","m":[0,0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,5,6],"i":"spells/ice-block-spell/icon.png"},"Invisibility Spell":{"c":"hechizo","n":"Hechizo de Invisibilidad","m":[0,0,0,0,0,0,0,0,0,1,2,3,4,4,4,4,4,4],"i":"spells/invisibility-spell/icon.png"},"Jump Spell":{"c":"hechizo","n":"Hechizo de Salto","m":[0,0,0,0,0,0,0,2,2,3,3,3,4,4,5,5,5,5],"i":"spells/jump-spell/icon.png"},"Lightning Spell":{"c":"hechizo","n":"Hechizo de Rayo","m":[0,0,0,0,4,4,4,5,6,7,8,9,9,9,10,11,13,13],"i":"spells/lightning-spell/icon.png"},"Overgrowth Spell":{"c":"hechizo","n":"Hechizo de Sobrecrecimiento","m":[0,0,0,0,0,0,0,0,0,0,1,2,2,3,3,4,4,5],"i":"spells/overgrowth-spell/icon.png"},"Poison Spell":{"c":"hechizo","n":"Hechizo de Veneno","m":[0,0,0,0,0,0,0,2,3,4,5,6,7,8,9,10,12,12],"i":"spells/poison-spell/icon.png"},"Rage Spell":{"c":"hechizo","n":"Hechizo de Furia","m":[0,0,0,0,0,0,4,5,5,5,5,6,6,6,6,6,6,7],"i":"spells/rage-spell/icon.png"},"Recall Spell":{"c":"hechizo","n":"Hechizo de Retirada","m":[0,0,0,0,0,0,0,0,0,0,1,1,2,3,4,5,6,7],"i":"spells/recall-spell/icon.png"},"Revive Spell":{"c":"hechizo","n":"Hechizo de Resurrección","m":[0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,3,5,5],"i":"spells/revive-spell/icon.png"},"Skeleton Spell":{"c":"hechizo","n":"Hechizo de Esqueletos","m":[0,0,0,0,0,0,0,0,1,3,4,6,7,7,8,8,8,8],"i":"spells/skeleton-spell/icon.png"},"Totem Spell":{"c":"hechizo","n":"Hechizo de Tótem","m":[0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,4,4],"i":"spells/totem-spell/icon.png"},"Apprentice Warden":{"c":"tropa","n":"Aprendiz de Centinela","m":[0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,4,4,4],"i":"troops/apprentice-warden/icon.png"},"Archer":{"c":"tropa","n":"Arquera","m":[1,1,2,2,3,3,4,5,6,7,8,9,9,10,11,12,13,14],"i":"troops/archer/icon.png"},"Baby Dragon":{"c":"tropa","n":"Bebé Dragón","m":[0,0,0,0,0,0,0,0,2,4,5,6,7,8,9,10,11,12],"i":"troops/baby-dragon/icon.png"},"Balloon":{"c":"tropa","n":"Globo","m":[0,0,0,2,2,3,4,5,6,6,7,8,9,10,10,11,12,13],"i":"troops/balloon/icon.png"},"Barbarian":{"c":"tropa","n":"Bárbaro","m":[1,1,2,2,3,3,4,5,6,7,8,9,9,10,11,12,12,13],"i":"troops/barbarian/icon.png"},"Bowler":{"c":"tropa","n":"Lanzarrocas","m":[0,0,0,0,0,0,0,0,0,2,3,4,5,6,7,8,9,10],"i":"troops/bowler/icon.png"},"Dragon Rider":{"c":"tropa","n":"Jinete de Dragón","m":[0,0,0,0,0,0,0,0,0,0,0,0,2,3,3,4,5,6],"i":"troops/dragon-rider/icon.png"},"Dragon":{"c":"tropa","n":"Dragón","m":[0,0,0,0,0,0,2,3,4,5,6,7,8,9,10,11,12,13],"i":"troops/dragon/icon.png"},"Druid":{"c":"tropa","n":"Druida","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,5,6],"i":"troops/druid/icon.png"},"Electro Dragon":{"c":"tropa","n":"Dragón Eléctrico","m":[0,0,0,0,0,0,0,0,0,0,2,3,4,5,6,7,8,9],"i":"troops/electro-dragon/icon.png"},"Electro Titan":{"c":"tropa","n":"Titán Eléctrico","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,4,5],"i":"troops/electro-titan/icon.png"},"Furnace":{"c":"tropa","n":"Horno","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4,4],"i":"troops/furnace/icon.png"},"Giant":{"c":"tropa","n":"Gigante","m":[1,1,1,2,2,3,4,5,6,7,8,9,10,10,11,12,13,14],"i":"troops/giant/icon.png"},"Goblin":{"c":"tropa","n":"Duende","m":[0,1,2,2,3,3,4,5,6,7,7,8,8,8,9,9,9,10],"i":"troops/goblin/icon.png"},"Golem":{"c":"tropa","n":"Gólem","m":[0,0,0,0,0,0,0,2,4,5,7,9,10,11,12,13,14,15],"i":"troops/golem/icon.png"},"Headhunter":{"c":"tropa","n":"Cazadora","m":[0,0,0,0,0,0,0,0,0,0,0,2,3,3,3,3,3,4],"i":"troops/headhunter/icon.png"},"Healer":{"c":"tropa","n":"Sanadora","m":[0,0,0,0,0,1,2,3,4,4,5,5,6,7,8,9,10,11],"i":"troops/healer/icon.png"},"Hog Rider":{"c":"tropa","n":"Montapuercos","m":[0,0,0,0,0,0,2,4,5,6,7,9,10,11,12,13,14,15],"i":"troops/hog-rider/icon.png"},"Ice Golem":{"c":"tropa","n":"Gólem de Hielo","m":[0,0,0,0,0,0,0,0,0,0,3,5,5,6,7,8,9,9],"i":"troops/ice-golem/icon.png"},"Lava Hound":{"c":"tropa","n":"Sabueso de Lava","m":[0,0,0,0,0,0,0,0,2,3,4,5,6,6,6,7,7,8],"i":"troops/lava-hound/icon.png"},"Meteor Golem":{"c":"tropa","n":"Gólem Meteórico","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3],"i":"troops/meteor-golem/icon.png"},"Miner":{"c":"tropa","n":"Minero","m":[0,0,0,0,0,0,0,0,0,3,5,6,7,8,9,10,11,12],"i":"troops/miner/icon.png"},"Minion":{"c":"tropa","n":"Esbirro","m":[0,0,0,0,0,0,2,4,5,6,7,8,9,10,11,12,13,14],"i":"troops/minion/icon.png"},"P.E.K.K.A":{"c":"tropa","n":"P.E.K.K.A","m":[0,0,0,0,0,0,0,3,4,6,7,8,9,9,10,11,12,13],"i":"troops/pekka/icon.png"},"Root Rider":{"c":"tropa","n":"Jinete de Raíces","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,3,4],"i":"troops/root-rider/icon.png"},"Ruin Witch":{"c":"tropa","n":"Bruja de las Ruinas","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4],"i":"troops/ruin-witch/icon.png"},"Thrower":{"c":"tropa","n":"Lanzador","m":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,4],"i":"troops/thrower/icon.png"},"Valkyrie":{"c":"tropa","n":"Valquiria","m":[0,0,0,0,0,0,0,2,4,5,6,7,8,9,10,11,12,12],"i":"troops/valkyrie/icon.png"},"Wall Breaker":{"c":"tropa","n":"Rompemuros","m":[0,0,1,2,2,3,4,5,5,6,7,8,9,10,11,12,13,14],"i":"troops/wall-breaker/icon.png"},"Witch":{"c":"tropa","n":"Bruja","m":[0,0,0,0,0,0,0,0,2,3,4,5,5,5,6,7,7,8],"i":"troops/witch/icon.png"},"Wizard":{"c":"tropa","n":"Mago","m":[0,0,0,0,2,3,4,5,6,7,8,9,10,10,11,12,13,14],"i":"troops/wizard/icon.png"},"Yeti":{"c":"tropa","n":"Yeti","m":[0,0,0,0,0,0,0,0,0,0,0,2,3,4,5,6,7,8],"i":"troops/yeti/icon.png"}};
+  // MAXIMOS-FIN
+  const maximoEnTH = (api, th) => (MAXIMOS[api] && MAXIMOS[api].m[th - 1]) || 0;
+
+  // ─── Héroes ───
+  const ICONOS_HEROE = {
+    'Barbarian King': '👑', 'Archer Queen': '🏹', 'Minion Prince': '🦇', 'Grand Warden': '🧙',
+    'Royal Champion': '🛡️', 'Dragon Duke': '🐉',
+  };
+  const ORDEN_HEROES = Object.keys(ICONOS_HEROE);
+  const HEROES = Object.keys(MAXIMOS).filter(api => MAXIMOS[api].c === 'heroe')
+    .sort((a, b) => (ORDEN_HEROES.indexOf(a) + 1 || 99) - (ORDEN_HEROES.indexOf(b) + 1 || 99))
+    .map(api => ({
+      api, nombre: MAXIMOS[api].n, icono: ICONOS_HEROE[api] || '🦸',
+      max: Object.fromEntries(MAXIMOS[api].m.map((nivel, i) => [i + 1, nivel])),
+    }));
+
+  // % de desarrollo de los héroes respecto al máximo de su TH (null si todavía no hay datos)
+  function progresoHeroes(m) {
+    const tieneDatos = m.heroes && Object.keys(m.heroes).length;
+    const heroes = HEROES.filter(h => h.max[m.th]).map(h => {
+      const nivel = Number((m.heroes || {})[h.api]) || 0;
+      const max = h.max[m.th];
+      return { h, nivel, max, pct: Math.min(100, Math.round(nivel / max * 100)) };
+    });
+    const total = suma(heroes, x => x.max);
+    const pct = tieneDatos && total ? Math.round(suma(heroes, x => Math.min(x.nivel, x.max)) / total * 100) : null;
+    return { heroes, pct };
+  }
+
+  const estadoHeroes = pct => pct >= 90 ? { clase: 'verde', icono: '🟢', texto: 'Héroes al día' }
+    : pct >= 70 ? { clase: 'amarillo', icono: '🟡', texto: 'Héroes algo atrasados' }
+    : { clase: 'rojo', icono: '🔴', texto: 'Héroes muy atrasados para su TH' };
+
+  // ─── Desarrollo del ejército (tropas, hechizos, mascotas y máquinas de asedio) ───
+  const CATEGORIAS_EJERCITO = [
+    { c: 'tropa', nombre: 'Tropas', icono: '⚔️' },
+    { c: 'hechizo', nombre: 'Hechizos', icono: '🧪' },
+    { c: 'mascota', nombre: 'Mascotas', icono: '🐾' },
+    { c: 'asedio', nombre: 'Máquinas de asedio', icono: '🪵' },
+  ];
+
+  // % de cada categoría respecto al máximo de su TH. Lo que todavía no desbloquea cuenta como nivel 0.
+  function progresoEjercito(m) {
+    const niveles = m.ejercito || {};
+    const tieneDatos = Object.keys(niveles).length > 0;
+    const categorias = CATEGORIAS_EJERCITO.map(cat => {
+      const items = Object.keys(MAXIMOS).filter(api => MAXIMOS[api].c === cat.c && maximoEnTH(api, m.th))
+        .map(api => {
+          const max = maximoEnTH(api, m.th), nivel = Math.min(Number(niveles[api]) || 0, max);
+          return { api, nombre: MAXIMOS[api].n, nivel, max, pct: Math.round(nivel / max * 100) };
+        });
+      const total = suma(items, x => x.max);
+      return Object.assign({}, cat, { items, pct: total ? Math.round(suma(items, x => x.nivel) / total * 100) : null });
+    }).filter(cat => cat.items.length);
+    return { tieneDatos, categorias };
+  }
+
+  // Desarrollo total: promedio de héroes y de cada categoría del ejército disponible en su TH
+  function desarrolloTotal(m) {
+    const ej = progresoEjercito(m);
+    if (!ej.tieneDatos) return null;
+    const partes = [progresoHeroes(m).pct, ...ej.categorias.map(c => c.pct)].filter(x => x != null);
+    return partes.length ? Math.round(suma(partes, x => x) / partes.length) : null;
+  }
+
+  // Tarjeta del perfil: el desarrollo total y cada categoría (héroes, tropas, hechizos, mascotas, máquinas de asedio)
+  // como un desplegable con todos sus elementos, su nivel y la comparación con el promedio de su TH en el clan.
+  function tarjetaEjercito(m) {
+    const heroes = progresoHeroes(m);
+    const ej = progresoEjercito(m);
+    if (!heroes.heroes.length && !ej.categorias.length) return '';
+
+    // Para comparar: el promedio de los demás miembros del clan con el mismo TH (solo los que ya tienen datos)
+    const companeros = D.miembros.filter(x => x.th === m.th && x.tag !== m.tag);
+    const promedio = (api, esHeroe) => {
+      const con = companeros.filter(x => Object.keys((esHeroe ? x.heroes : x.ejercito) || {}).length);
+      return con.length ? Math.round(suma(con, x => Number((esHeroe ? x.heroes : x.ejercito)[api]) || 0) / con.length) : null;
+    };
+
+    const categorias = [
+      ...(heroes.heroes.length && heroes.pct != null ? [{
+        icono: '🦸', nombre: 'Héroes', pct: heroes.pct, esHeroe: true,
+        items: heroes.heroes.map(x => ({ api: x.h.api, nombre: x.h.nombre, icono: x.h.icono, nivel: x.nivel, max: x.max, pct: x.pct })),
+      }] : []),
+      ...(ej.tieneDatos ? ej.categorias.map(c => Object.assign({}, c, {
+        items: c.items.slice().sort((a, b) => a.nombre.localeCompare(b.nombre)),
+      })) : []),
+    ];
+    const total = desarrolloTotal(m);
+    const e = total != null ? estadoHeroes(total) : null;
+
+    const itemHtml = (x, esHeroe) => {
+      const prom = promedio(x.api, esHeroe);
+      const comparacion = prom == null ? '' : x.nivel > prom ? ` · <span class="verde">▲ sobre el promedio de TH${m.th} (${prom})</span>`
+        : x.nivel < prom ? ` · <span class="amarillo">▼ bajo el promedio de TH${m.th} (${prom})</span>` : ` · igual al promedio (${prom})`;
+      // Si el ícono no carga, queda el emoji del héroe (o solo el nombre)
+      const icono = MAXIMOS[x.api] && MAXIMOS[x.api].i
+        ? `<img class="icono-ej" src="${URL_ICONOS + MAXIMOS[x.api].i}" alt="" loading="lazy" onerror="this.remove()">`
+        : x.icono ? x.icono + ' ' : '';
+      return `<div class="heroe"><div class="heroe-fila"><span class="con-icono">${icono}${esc(x.nombre)}</span><b>${x.nivel} / ${x.max}</b></div>
+        <div class="medidor"><div class="m-${estadoHeroes(x.pct).clase}" style="width:${x.pct}%"></div></div>
+        <div class="det">${x.nivel >= x.max ? '<span class="verde">✅ al máximo</span>' : `${x.pct}%`}${comparacion}</div></div>`;
+    };
+
+    return `<div class="card"><h2>📈 Desarrollo del ejército</h2>` +
+      (e ? `<div class="actividad ${e.clase}"><div class="icono">${e.icono}</div>
+        <div><b class="${e.clase}">${total}% de desarrollo para TH${m.th}</b><span>Promedio de héroes, tropas, hechizos, mascotas y máquinas de asedio</span></div></div>` : '') +
+      categorias.map(c => {
+        const ec = c.pct != null ? estadoHeroes(c.pct) : null;
+        const alMaximo = c.items.filter(x => x.nivel >= x.max).length;
+        return `<details class="categoria"><summary>
+            <div class="heroe-fila"><span>${c.icono} ${c.nombre} <span class="gris" style="font-weight:400;font-size:13px">· ${alMaximo}/${c.items.length} al máximo</span></span>
+              <b>${c.pct != null ? c.pct + '%' : '—'}</b></div>
+            ${ec ? `<div class="medidor"><div class="m-${ec.clase}" style="width:${c.pct}%"></div></div>` : ''}
+          </summary><div class="ataques">${c.items.map(x => itemHtml(x, c.esHeroe)).join('')}</div></details>`;
+      }).join('') +
+      (!ej.tieneDatos ? '<div class="nota">Tropas, hechizos, mascotas y máquinas de asedio aparecen en un rato.</div>' : '') +
+      `<div class="nota">Toca una categoría para ver cada elemento. Máximos según el TH del jugador; lo que todavía no desbloquea cuenta como nivel 0.</div></div>`;
+  }
+
+  // ─── Defensa ───
+  // Cuántas estrellas le sacan a su base en las guerras (normales y liga) registradas desde que existe este dato
+  function tarjetaDefensa(m, historial) {
+    const guerras = historial.filter(x => x.estado === 'Terminada' && x.vecesAtacado != null);
+    if (!guerras.length) {
+      return `<div class="card"><h2>🛡️ Defensa</h2><div class="vacio">Aparece después de su próxima guerra.</div></div>`;
+    }
+    const atacada = guerras.filter(x => x.vecesAtacado > 0);
+    const tres = atacada.filter(x => x.estrellasRecibidas === 3).length;
+    const pctTres = Math.round(tres / guerras.length * 100);
+    const promedio = atacada.length ? (suma(atacada, x => x.estrellasRecibidas) / atacada.length).toFixed(1) : '0';
+    const e = guerras.length >= 2 && pctTres >= 60 ? { clase: 'rojo', icono: '🔴', texto: 'Su base cae seguido: conviene cambiarla' }
+      : pctTres >= 30 ? { clase: 'amarillo', icono: '🟡', texto: 'Su base cae a veces' }
+      : { clase: 'verde', icono: '🟢', texto: 'Su base resiste bien' };
+    return `<div class="card"><h2>🛡️ Defensa</h2><div class="sub">${guerras.length} guerra${guerras.length > 1 ? 's' : ''} registrada${guerras.length > 1 ? 's' : ''}</div>
+      <div class="actividad ${e.clase}"><div class="icono">${e.icono}</div><div><b class="${e.clase}">${e.texto}</b>
+        <span>Le hicieron 3 estrellas en ${tres} de ${guerras.length} guerras</span></div></div>
+      <div class="stats">
+        <div class="stat"><b>${promedio}★</b><span>le sacan en promedio</span></div>
+        <div class="stat"><b class="${pctTres >= 60 ? 'rojo' : pctTres >= 30 ? 'amarillo' : 'verde'}">${pctTres}%</b><span>guerras con 3★ en contra</span></div>
+        <div class="stat"><b>${suma(guerras, x => x.vecesAtacado)}</b><span>veces atacado</span></div>
+      </div>
+      ${e.clase !== 'verde' && m && m.th >= TH_MINIMO ? `<button class="boton sec" data-ir-bases="${m.th}">🏠 Ver bases de guerra para TH${m.th}</button>` : ''}
+      <h3>Últimas defensas</h3>` +
+      guerras.slice(0, 5).map(x => `<div class="fila"><div class="izq"><div class="nombre">vs ${esc(x.rival)}</div>
+        <div class="det">${x.inicio ? fecha(x.inicio) : ''} · ${x.tipo === 'Liga' ? '🏆 Liga' : '⚔️ Guerra'}</div></div>
+        <div class="der ${x.estrellasRecibidas === 3 ? 'rojo' : x.estrellasRecibidas <= 1 ? 'verde' : 'amarillo'}">${
+          x.vecesAtacado ? `${x.estrellasRecibidas}★ · ${x.destruccionRecibida}%` : 'no lo atacaron'}</div></div>`).join('') + '</div>';
+  }
+
+  function tarjetaStats(titulo, s) {
+    if (!s.guerras) return `<div class="card"><h2>${titulo}</h2><div class="vacio">Sin guerras terminadas registradas.</div></div>`;
+    const color = colorParticipacion(s.participacion);
+    return `<div class="card"><h2>${titulo}</h2><div class="sub">${s.guerras} guerra${s.guerras > 1 ? 's' : ''} terminada${s.guerras > 1 ? 's' : ''} · ${s.estrellas}★ en total</div>
+      <div class="stats">
+        <div class="stat"><b class="${color}">${s.participacion}%</b><span>participación</span></div>
+        <div class="stat"><b class="${s.perdidos ? 'rojo' : 'verde'}">${s.perdidos}</b><span>ataques perdidos</span></div>
+        <div class="stat"><b class="oro">${s.promedio != null ? s.promedio + '★' : '—'}</b><span>por ataque</span></div>
+      </div></div>`;
+  }
+
+  function resultadoGuerra(x) {
+    if (x.estado === 'Preparación') return ['🕐', 'gris'];
+    const completo = x.usados >= x.disponibles;
+    const texto = `${x.estrellas}★ · ${x.usados}/${x.disponiblesTotal || x.disponibles}`;
+    if (x.estado !== 'Terminada') return [completo ? `✅ ${texto}` : `⏳ ${texto}`, completo ? 'oro' : 'gris'];
+    if (x.justificados) return [`✅ ${texto}<br><span class="gris" style="font-weight:400;font-size:12px">ganada: el que faltó no cuenta</span>`, 'oro'];
+    if (completo) return [`✅ ${texto}`, 'oro'];
+    return [x.usados ? `⚠️ ${texto}` : `❌ 0/${x.disponibles}`, 'rojo'];
+  }
+
+  // En el PC el perfil se abre en un panel a la derecha de cualquier pestaña; en el celular, como pantalla aparte
+  const pantallaAncha = window.matchMedia('(min-width: 960px)');
+  const usarPanelLateral = () => pantallaAncha.matches;
+  let seleccionLateral = null;
+
+  function abrirPerfil(tag) {
+    // En el PC, volver a tocar al jugador seleccionado cierra el panel
+    if (usarPanelLateral()) return mostrarPerfilLateral(tag === seleccionLateral ? null : tag);
+    perfilAbierto = tag;
+    const { nombre, html } = contenidoPerfil(tag);
+    $('perfil').innerHTML = `<div class="barra-sup"><button class="redondo" id="cerrarPerfil">←</button><span>${esc(nombre)}</span></div><main>${html}</main>`;
+    $('perfil').hidden = false;
+    $('perfil').scrollTop = 0;
+    $('cerrarPerfil').addEventListener('click', cerrarPerfil);
+  }
+
+  function mostrarPerfilLateral(tag) {
+    seleccionLateral = tag;
+    const panel = $('perfilLateral');
+    if (!panel) return;
+    // Sin jugador seleccionado no hay panel: el contenido queda solo y centrado
+    document.querySelector('main').classList.toggle('con-perfil', !!tag);
+    panel.innerHTML = tag
+      ? `<div class="cerrar-lateral"><button class="redondo" data-cerrar-lateral title="Cerrar perfil">✕</button></div>` + contenidoPerfil(tag).html
+      : '';
+    panel.scrollTop = 0;
+    marcarSeleccion();
+  }
+
+  function marcarSeleccion() {
+    document.querySelectorAll('main section .fila[data-tag]').forEach(f => f.classList.toggle('sel', f.dataset.tag === seleccionLateral));
+  }
+
+  function contenidoPerfil(tag) {
+    const m = D.miembros.find(x => x.tag === tag);
+    const h = (D.historial && D.historial[tag]) || [];
+    const nombre = m ? m.nombre : (h[0] ? h[0].nombre : tag);
+    const terminadas = h.filter(x => x.estado === 'Terminada');
+
+    let html = `<div class="card"><h2 style="font-size:22px">${esc(nombre)}</h2>`;
+    if (m) {
+      html += `<div class="sub">${esc(m.rol)} · TH${m.th} · Nivel ${m.nivel} · ${esc(tag)}</div>`;
+      if (textoMulticuenta(tag)) html += `<div class="nota"><span class="oro">${textoMulticuenta(tag)}</span></div>`;
+      const a = nivelActividad(m);
+      html += `<div class="actividad ${a.clase}"><div class="icono">${a.icono}</div>
+        <div><b class="${a.clase}">${a.titulo}</b>${a.detalle ? `<span>${a.detalle}</span>` : ''}</div></div>`;
+      if (m.preferencia) {
+        html += `<div class="nota">Preferencia de guerra: ${m.preferencia === 'Dentro' ? '<span class="verde">⚔️ Dentro</span>' : '<span class="rojo">🚫 Fuera</span>'}</div>`;
+      }
+      const pr = posicionRanked(m);
+      if (pr) {
+        html += `<div class="ranked">${iconoLiga(m.ranked, 44)}<div><b>${nombreLiga(m.ranked.nombre)}</b>
+          <span>${m.trofeos} trofeos · <span class="oro">${pr.th}° de ${pr.deTH} TH${m.th}</span> del clan · ${pr.clan}° del clan</span></div></div>`;
+      }
+    } else {
+      html += `<div class="sub">${esc(tag)} · <span class="rojo">Ya no está en el clan</span></div>`;
+    }
+    html += `<a class="boton sec" target="_blank" href="${URL_PERFIL_COC + encodeURIComponent(tag.replace('#', ''))}">🎮 Ver perfil en Clash of Clans</a>`;
+    if (m) html += `<button class="boton sec" data-comparar="${esc(tag)}">🆚 Comparar con otro jugador</button>`;
+    html += '</div>';
+
+    html += tarjetaStats('⚔️ Guerras', estadisticas(terminadas.filter(x => x.tipo === 'Normal')));
+    html += tarjetaStats('🏆 Liga', estadisticas(terminadas.filter(x => x.tipo === 'Liga')));
+    if (m) html += tarjetaRango(m) + tarjetaSemanas(m);
+    html += tarjetaDefensa(m, h);
+    if (m) html += tarjetaEjercito(m);
+
+    // Capital: fines de semana registrados en que participó, oro promedio y aporte hecho estando en el clan
+    const fines = (D.capital || []).map(c => ({ c, p: c.participantes.find(x => x.tag === tag) }));
+    const jugados = fines.filter(x => x.p);
+    if (fines.length) {
+      html += `<div class="card"><h2>🏰 Capital</h2><div class="sub">Atacó en ${jugados.length} de ${fines.length} fines de semana registrados</div>
+        <div class="stats">
+          <div class="stat"><b class="oro">${jugados.length ? miles(Math.round(suma(jugados, x => x.p.oro) / jugados.length)) : '—'}</b><span>oro promedio por fin de semana</span></div>
+          <div class="stat"><b>${fines[0].p ? `${fines[0].p.ataques}/${fines[0].p.limite}` : '0'}</b><span>ataques el último fin de semana</span></div>
+          <div class="stat"><b class="oro">${m ? miles(m.aporteCapital) : '—'}</b><span>aportado en el clan</span></div>
+        </div></div>`;
+    }
+
+    if (m) {
+      html += `<div class="card"><h2>📊 Otros datos</h2>
+        <div class="stats">
+          <div class="stat"><b class="verde">${m.donadas}</b><span>donadas (temp.)</span></div>
+          <div class="stat"><b>${m.recibidas}</b><span>recibidas (temp.)</span></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b class="oro">${(D.estrellasClan || {})[tag] || 0}★</b><span>estrellas de guerra en Pollos Hermanos</span></div>
+          <div class="stat"><b class="oro">${m.estrellasGuerra || 0}★</b><span>estrellas de guerra (total de su cuenta)</span></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>${Number(m.juegos || 0).toLocaleString('es')}</b><span>pts. Juegos del Clan (total)</span></div>
+        </div>
+        <div class="nota">Las estrellas en Pollos Hermanos (guerras y liga) se cuentan desde el ${fecha(inicioRegistro())}.</div>
+        ${m.primeraVez ? `<div class="nota">${estabaDesdeInicio(m) ? `En el clan desde antes del ${fecha(inicioRegistro())}.` : `En el clan desde el ${fecha(m.primeraVez)}.`}</div>` : ''}</div>`;
+    }
+
+    html += `<div class="card"><h2>📜 Historial</h2><div class="nota">Guerras más recientes primero.</div>`;
+    html += h.length
+      ? h.map(x => {
+          const [res, clase] = resultadoGuerra(x);
+          return `<div class="fila"><div class="izq"><div class="nombre">vs ${esc(x.rival)}</div>
+            <div class="det">${x.inicio ? fecha(x.inicio) : ''} · ${x.tipo === 'Liga' ? '🏆 Liga' : '⚔️ Guerra'} · TH${x.th} · posición ${x.pos}</div></div>
+            <div class="der ${clase}">${res}</div></div>`;
+        }).join('')
+      : `<div class="vacio">Todavía no tiene guerras registradas.</div>`;
+    html += '</div>';
+    return { nombre, html };
+  }
+
+  function cerrarPerfil() {
+    perfilAbierto = null;
+    $('perfil').hidden = true;
+  }
+
+  // ─── General ───
+  function pintar(json) {
+    D = JSON.parse(json);
+    // Ataques justificados (guerra normal ganada, usó al menos 1): no cuentan como disponibles en ningún cálculo
+    Object.values(D.historial || {}).forEach(lista => lista.forEach(x => {
+      if (x.justificados) { x.disponiblesTotal = x.disponibles; x.disponibles -= x.justificados; }
+    }));
+    $('cargando').hidden = true;
+    pintarCabecera();
+    pintarGuerra();
+    pintarLiga();
+    pintarCapital();
+    pintarBases();
+    pintarClan();
+    pintarMiembros();
+    if (perfilAbierto) abrirPerfil(perfilAbierto);
+    mostrarPerfilLateral(seleccionLateral);
+  }
+
+  // Tooltips de los gráficos: con el mouse al pasar por encima; en el celular al tocar la barra
+  document.addEventListener('pointerover', e => {
+    const barra = e.target.closest('.g-barra');
+    if (barra && e.pointerType === 'mouse') mostrarTip(barra);
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType === 'mouse' && e.target.closest('.g-barra') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.g-barra'))) ocultarTip();
+  });
+  document.addEventListener('focusin', e => { const barra = e.target.closest('.g-barra'); if (barra) mostrarTip(barra); });
+  document.addEventListener('focusout', e => { if (e.target.closest('.g-barra')) ocultarTip(); });
+  window.addEventListener('scroll', ocultarTip, { passive: true });
+
+  // Celular: deslizar el perfil hacia la derecha lo cierra (sigue al dedo; si no se desliza lo suficiente, vuelve a su lugar)
+  (function deslizarParaVolver() {
+    const p = $('perfil');
+    let x0 = null, y0 = 0, dx = 0, horizontal = null;
+    p.addEventListener('touchstart', e => {
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; horizontal = null;
+      p.style.transition = 'none';
+    }, { passive: true });
+    p.addEventListener('touchmove', e => {
+      if (x0 == null) return;
+      const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      // Se decide al inicio si el gesto es horizontal hacia la derecha o un scroll vertical normal
+      if (horizontal == null && (Math.abs(mx) > 10 || Math.abs(my) > 10)) horizontal = mx > 0 && Math.abs(mx) > Math.abs(my);
+      if (!horizontal) return;
+      dx = Math.max(0, mx);
+      p.style.transform = `translateX(${dx}px)`;
+    }, { passive: true });
+    p.addEventListener('touchend', () => {
+      if (x0 == null) return;
+      x0 = null;
+      p.style.transition = 'transform .2s ease-out';
+      if (horizontal && dx > Math.min(110, window.innerWidth * 0.3)) {
+        p.style.transform = 'translateX(100%)';
+        setTimeout(() => { cerrarPerfil(); p.style.transition = 'none'; p.style.transform = ''; }, 200);
+      } else {
+        p.style.transform = '';
+      }
+    });
+  })();
+
+  // Al pasar de celular a PC (o al revés) con el perfil abierto, se mueve al lugar que corresponde
+  pantallaAncha.addEventListener('change', () => {
+    if (usarPanelLateral() && perfilAbierto) {
+      const tag = perfilAbierto;
+      cerrarPerfil();
+      mostrarPerfilLateral(tag);
+    }
+  });
+
+  function error(e) {
+    $('cargando').hidden = false;
+    $('cargando').textContent = '⚠️ No se pudieron cargar los datos: ' + (e && e.message || e);
+    $('refrescar').classList.remove('girando');
+  }
+
+  function mostrarPestana(id) {
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+    document.querySelectorAll('main section').forEach(s => { s.hidden = s.id !== id; });
+    marcarSeleccion();
+    try { localStorage.setItem('pestana', id); } catch (e) {}
+  }
+
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => mostrarPestana(b.dataset.tab)));
+  document.addEventListener('click', e => {
+    const barra = e.target.closest('.g-barra');
+    if (barra) return mostrarTip(barra);
+    ocultarTip();
+    const copia = e.target.closest('[data-copiar]');
+    if (copia) return copiar(copia.dataset.copiar);
+    if (e.target.closest('[data-cerrar-lateral]')) return mostrarPerfilLateral(null);
+    // Filtros de la pestaña Bases y accesos directos desde Guerra
+    const vista = e.target.closest('[data-vista-guerra]');
+    if (vista) { vistaGuerra = vista.dataset.vistaGuerra; return pintarGuerra(); }
+    const comp = e.target.closest('[data-comparar]');
+    if (comp) return irAComparar(comp.dataset.comparar);
+    const tamAl = e.target.closest('[data-tamano-alineacion]');
+    if (tamAl) { tamanoAlineacion = Number(tamAl.dataset.tamanoAlineacion); return pintarLiga(); }
+    const vistaL = e.target.closest('[data-vista-liga]');
+    if (vistaL) { vistaLiga = vistaL.dataset.vistaLiga; return pintarLiga(); }
+    const vistaC = e.target.closest('[data-vista-capital]');
+    if (vistaC) { vistaCapital = vistaC.dataset.vistaCapital; return pintarCapital(); }
+    const irBases = e.target.closest('[data-ir-bases]');
+    if (irBases) return irABases(Number(irBases.dataset.irBases));
+    const filtroTH = e.target.closest('[data-th-base]');
+    if (filtroTH) { thBases = filtroTH.dataset.thBase === 'todos' ? 'todos' : Number(filtroTH.dataset.thBase); return pintarBases(); }
+    const filtroTipo = e.target.closest('[data-tipo-base]');
+    if (filtroTipo) { tipoBases = filtroTipo.dataset.tipoBase; return pintarBases(); }
+    const jugador = e.target.closest('.fila[data-tag]');
+    if (jugador && D) abrirPerfil(jugador.dataset.tag);
+  });
+  $('refrescar').addEventListener('click', () => {
+    const b = $('refrescar');
+    if (b.classList.contains('girando')) return;
+    b.classList.add('girando');
+    google.script.run
+      .withSuccessHandler(json => { pintar(json); b.classList.remove('girando'); toast('✅ Actualizado'); })
+      .withFailureHandler(error)
+      .refrescarDashboard();
+  });
+
+  try { const p = localStorage.getItem('pestana'); if (p) mostrarPestana(p); } catch (e) {}
+  setInterval(actualizarCuentas, 30000);
+  google.script.run.withSuccessHandler(pintar).withFailureHandler(error).datosDashboard();
+</script>
+</body>
+</html>
