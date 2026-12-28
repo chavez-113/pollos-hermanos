@@ -1,0 +1,25 @@
+# Compilados
+apk/
+*.apk
+*.aab
+
+# Configuración con URLs reales del Apps Script (producción). Plantilla: app/config/ejemplo.json
+app/config/*.json
+!app/config/ejemplo.json
+
+# Llaves y secretos
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+*.pem
+*.p12
+
+# Sistema y temporales
+.DS_Store
+__pycache__/
+*.pyc
+*.log
