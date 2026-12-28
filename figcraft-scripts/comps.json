@@ -1,0 +1,136 @@
+{
+ "Bot\u00f3n": {
+  "set": 311,
+  "variants": {
+   "Tipo=Primario, Estado=Default": 263,
+   "Tipo=Primario, Estado=Presionado": 267,
+   "Tipo=Primario, Estado=Deshabilitado": 271,
+   "Tipo=Tonal, Estado=Default": 275,
+   "Tipo=Tonal, Estado=Presionado": 279,
+   "Tipo=Tonal, Estado=Deshabilitado": 283,
+   "Tipo=Secundario, Estado=Default": 287,
+   "Tipo=Secundario, Estado=Presionado": 291,
+   "Tipo=Secundario, Estado=Deshabilitado": 295,
+   "Tipo=Texto, Estado=Default": 299,
+   "Tipo=Texto, Estado=Presionado": 303,
+   "Tipo=Texto, Estado=Deshabilitado": 307
+  }
+ },
+ "Chip": {
+  "set": 318,
+  "variants": {
+   "Estado=Default": 312,
+   "Estado=Seleccionado": 314
+  }
+ },
+ "Segmento": {
+  "set": 323,
+  "variants": {
+   "Estado=Activo": 319,
+   "Estado=Inactivo": 321
+  }
+ },
+ "Insignia TH": {
+  "set": 324,
+  "variants": {
+   "Tama\u00f1o=Normal": 324
+  }
+ },
+ "Estrellas": {
+  "set": 354,
+  "variants": {
+   "Valor=0": 326,
+   "Valor=1": 333,
+   "Valor=2": 340,
+   "Valor=3": 347
+  }
+ },
+ "Etiqueta": {
+  "set": 387,
+  "variants": {
+   "Tipo=Victoria": 355,
+   "Tipo=Derrota": 359,
+   "Tipo=Empate": 363,
+   "Tipo=En curso": 367,
+   "Tipo=Preparaci\u00f3n": 371,
+   "Tipo=Perdido": 375,
+   "Tipo=Completo": 379,
+   "Tipo=Fase 2": 383
+  }
+ },
+ "Avatar": {
+  "set": 394,
+  "variants": {
+   "Tama\u00f1o=32": 388,
+   "Tama\u00f1o=40": 390,
+   "Tama\u00f1o=64": 392
+  }
+ },
+ "Fila jugador": {
+  "set": 484,
+  "variants": {
+   "Estado=Completo": 396,
+   "Estado=Pendiente": 418,
+   "Estado=Sin atacar": 440,
+   "Estado=Perdido": 462
+  }
+ },
+ "Fila lista": {
+  "set": 511,
+  "variants": {
+   "Final=Flecha": 485,
+   "Final=Valor": 494,
+   "Final=Interruptor": 502
+  }
+ },
+ "Interruptor": {
+  "set": 516,
+  "variants": {
+   "Estado=Encendido": 512,
+   "Estado=Apagado": 514
+  }
+ },
+ "M\u00e9trica": {
+  "set": 517,
+  "variants": {
+   "Tipo=Normal": 517
+  }
+ },
+ "Progreso": {
+  "set": 528,
+  "variants": {
+   "Estado=Normal": 520,
+   "Estado=Aviso": 522,
+   "Estado=Completo": 524,
+   "Estado=Malo": 526
+  }
+ },
+ "B\u00fasqueda": {
+  "set": 529,
+  "variants": {
+   "Estado=Vac\u00eda": 529
+  }
+ },
+ "Barra de estado": {
+  "set": 533,
+  "variants": {
+   "Tipo=Normal": 533
+  }
+ },
+ "Navegaci\u00f3n": {
+  "set": 676,
+  "variants": {
+   "Activo=Guerra": 542,
+   "Activo=Liga": 569,
+   "Activo=Capital": 596,
+   "Activo=Clan": 623,
+   "Activo=Miembros": 649
+  }
+ },
+ "Sello fase": {
+  "set": 677,
+  "variants": {
+   "Fase=2": 677
+  }
+ }
+}
