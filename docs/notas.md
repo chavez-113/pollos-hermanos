@@ -13,6 +13,7 @@ Cosas no obvias que conviene recordar.
 - **El MCP no configura Authentication.** Interruptores como *Allow anonymous sign-ins* se cambian en el panel, y hay que tocar **Save**. Si no se guarda, la app recibe `422 anonymous_provider_disabled`.
 - **`es_lider()` debe seguir ejecutable por `anon`:** las políticas de lectura de `bases`, `anuncios` y `plan_guerra` la evalúan. Si se le quita el permiso, los miembros sin sesión no podrían leer esas tablas. El WARN del panel sobre eso es intencional.
 - **Llave de la app:** usar la *publishable* (`sb_publishable_…`), no la *legacy anon* (JWT). Nunca la `service_role` en la app.
+- **Los proyectos nuevos no dan GRANT automáticos** a `anon`, `authenticated` ni `service_role`: solo `REFERENCES, TRIGGER, TRUNCATE`. Sin GRANT explícitos la app recibe `permission denied for table …` (42501) aunque RLS lo permita. Se arregló con `permisos_api`; cada tabla nueva debe traer los suyos.
 - **`create index if not exists` necesita nombre.** Se usan los mismos nombres que Postgres genera solo (`tabla_columna_idx`), así que correr la versión idempotente sobre la base ya creada no duplica índices.
 
 ## Probar migraciones en local
@@ -26,6 +27,8 @@ create function auth.uid() returns uuid language sql stable as
 grant usage on schema auth, extensions, public to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 ```
+Agregar también `create role service_role bypassrls;`. **No dar GRANT a mano en las pruebas**: deben venir de las migraciones, igual que en Supabase. Por dar GRANT a mano no se detectó que faltaba `permisos_api`.
+
 Para simular a un usuario: `set role authenticated; set request.jwt.sub = '<uuid>';`. Los roles son de todo el servidor, así que conviene un contenedor nuevo por escenario. `pg_cron` no viene en esa imagen, así que `cron.sql` no se puede probar ahí.
 
 ## Android

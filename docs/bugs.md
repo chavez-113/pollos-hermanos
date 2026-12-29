@@ -21,6 +21,12 @@ Estado: 🔴 abierto · 🟡 mitigado o resuelto solo en fase 2 · ✅ resuelto.
 | 5c | El cron traía la `service_role_key` escrita en el SQL. | ✅ 2026-12-29, ahora se lee de Vault |
 | 5d | La política `lectura` exponía datos de líderes. | ✅ 2026-12-29, igual que el #2 |
 
+## Supabase
+
+| Problema | Estado |
+|---|---|
+| Faltaban los GRANT de tabla: la app no podía leer ni escribir (`permission denied for table perfiles`). Las pruebas locales no lo detectaron porque daban GRANT a mano. | ✅ 2026-12-29, migración `permisos_api` |
+
 ## App
 
 | Problema | Estado |

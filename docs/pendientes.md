@@ -3,8 +3,9 @@
 Estado: ⏳ pendiente · 🔄 en curso · ✅ hecho (con fecha y commit).
 
 ## Fase 2 · Supabase
-- 🔄 **Cambio de teléfono (traspaso):** migración aplicada el 2026-12-29 (`20261229222021_traspasos.sql`). Falta en la app: *Ajustes → Pasar a otro teléfono* (código y QR con `qr_flutter`) y *Traer de otro teléfono* (escanear con `mobile_scanner` o escribir el código).
+- 🔄 **Cambio de teléfono (traspaso):** migración aplicada el 2026-12-29 (`20261229222021_traspasos.sql`). Pantallas hechas en la app (*Pasar a otro teléfono* con QR y *Traer de otro teléfono* con cámara o código). Falta probarlo con el teléfono nuevo.
 - ⏳ **Teléfono perdido o roto:** buscar una solución. Hoy un líder necesita otra invitación y un miembro pierde sus metas. Idea: "vincular con Google" como respaldo opcional.
+- ✅ 2026-12-29 · **"Este soy yo"** en la app, probado en el teléfono viejo: Samuel `#UG8UQPRV` guardado en `perfiles`.
 - ⏳ **Primer líder:** `insert into lideres` con el usuario del dueño. Se puede hacer en el teléfono viejo y pasarlo con el traspaso, que además sirve de prueba real.
 - ⏳ **Edge Functions** `actualizar-guerras` y `actualizar-miembros`, portadas de `Codigo.gs`. Deben escribir solo lo que cambió (ver [bugs.md](bugs.md), hallazgo 4).
 - ⏳ **Secretos:** `COC_API_KEY` en Edge Functions → Secrets; `service_role_key` y `project_url` en Vault.

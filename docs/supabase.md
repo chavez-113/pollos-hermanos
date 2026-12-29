@@ -13,9 +13,12 @@ Todas son idempotentes: se pueden correr varias veces. El nombre de cada archivo
 | `20261229211403_invitaciones_lider.sql` | ✅ aplicada | Códigos de invitación de líder y `quitar_lider`. |
 | `20261229213300_ajustes_rls.sql` | ✅ aplicada | Rendimiento de RLS: `(select auth.uid())` y una política por acción. |
 | `20261229222021_traspasos.sql` | ✅ aplicada | Pasar la sesión a otro teléfono. |
+| `20261229223207_permisos_api.sql` | ✅ aplicada | GRANT de tablas para `anon`, `authenticated` y `service_role`. Sin esto la API no puede leer ni escribir nada. |
 | `cron.sql` | ⏳ sin aplicar | Programa las Edge Functions y limpia `novedades` de más de 90 días. Va **después** de desplegar las funciones. Usa Vault para la `service_role_key`. |
 
 ## Tablas y permisos
+
+Hay dos capas: los **GRANT** (si un rol puede tocar la tabla, en `permisos_api`) y **RLS** (qué filas). Este proyecto no da GRANT automáticos: **toda tabla nueva debe traer sus GRANT en su migración**.
 
 | Tabla | Quién lee | Quién escribe |
 |---|---|---|
