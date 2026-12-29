@@ -128,3 +128,12 @@ Fechas en milisegundos epoch. Los nombres de campo están en español.
 - Responde en español.
 - Le gusta que le pregunten las decisiones con opciones, y que le expliquen el porqué de cada opción.
 - Usa las skills `simplicidad`, `commits` y `auto-tickets`.
+
+## Supabase (fase 2) · actualizado 2026-12-29
+- Proyecto **nuevo y vacío**: ref `<ref>`. Tratarlo como producción: mostrar el SQL o la función exacta y esperar el OK antes de ejecutar.
+- MCP `supabase` registrado con `--scope local` para la carpeta `pollos-hermanos` (no en `.mcp.json`, porque el repo es público). Hay que autenticarse con `/mcp` → supabase.
+- Migraciones listas (probadas en un Postgres local, no aplicadas):
+  - `supabase/migrations/20261229000000_esquema_inicial.sql`: el `schema.sql` del zip con los arreglos (datos de líderes en `jugadores_lideres` y `multicuentas` solo para líderes, vistas con `security_invoker`).
+  - `supabase/migrations/20261229000100_mejoras.sql`: perfiles (este soy yo), metas, plan_guerra, anuncios, push_tokens, preferencias_avisos.
+  - `supabase/cron.sql`: se aplica después de las Edge Functions; usa Vault para la `service_role_key` y limpia novedades de más de 90 días.
+- Falta: Edge Functions `actualizar-guerras` y `actualizar-miembros` (portar de `Codigo.gs`), login, FCM, `SupabaseRepository` en la app.
