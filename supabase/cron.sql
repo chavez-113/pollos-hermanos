@@ -1,8 +1,10 @@
 -- Pollos Hermanos — tareas programadas
 -- Ejecutar DESPUÉS de desplegar las Edge Functions actualizar-guerras y actualizar-miembros.
--- La service_role_key va en Vault, nunca escrita aquí:
+-- Idempotente: se puede correr varias veces (cron.schedule con un nombre existente lo reemplaza).
+-- La service_role_key va en Vault, nunca escrita aquí. Crear o actualizar los secretos aparte:
 --   select vault.create_secret('<service_role_key>', 'service_role_key');
 --   select vault.create_secret('https://<proyecto>.supabase.co', 'project_url');
+--   (si ya existen: select vault.update_secret(id, '<nuevo valor>') con el id de vault.secrets)
 
 create extension if not exists pg_cron;
 create extension if not exists pg_net;

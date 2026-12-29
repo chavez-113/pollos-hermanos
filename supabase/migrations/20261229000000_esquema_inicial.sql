@@ -3,19 +3,21 @@
 --   * Los datos de líderes (WhatsApp, prueba de colíder, multicuentas) ya no son públicos.
 --   * Las vistas usan security_invoker (respetan el RLS de quien consulta).
 --   * Novedades con limpieza automática (ver migración de cron).
+-- Idempotente: se puede correr varias veces. Ojo: "if not exists" no agrega columnas
+-- nuevas a una tabla que ya existe; los cambios de columnas van en una migración nueva.
 
 -- ───────────── Líderes (quién puede editar) ─────────────
-create table lideres (
+create table if not exists lideres (
   user_id uuid primary key references auth.users on delete cascade,
   nombre  text
 );
 
-create function es_lider() returns boolean
+create or replace function es_lider() returns boolean
 language sql stable security definer set search_path = public as
 $$ select exists (select 1 from lideres where user_id = auth.uid()) $$;
 
 -- ───────────── Clan (una sola fila; antes CLAN_INFO y otras propiedades) ─────────────
-create table clan (
+create table if not exists clan (
   id              int primary key default 1 check (id = 1),
   nombre          text,
   nivel           int,
@@ -27,10 +29,10 @@ create table clan (
   actualizado     timestamptz,      -- ULTIMA_ACTUALIZACION
   aportes_desde   timestamptz       -- APORTES_DESDE
 );
-insert into clan (id) values (1);
+insert into clan (id) values (1) on conflict (id) do nothing;
 
 -- ───────────── Jugadores (hoja Miembros) ─────────────
-create table jugadores (
+create table if not exists jugadores (
   tag                          text primary key,
   nombre                       text not null,
   rol                          text,                 -- Líder / Colíder / Veterano / Miembro
@@ -57,23 +59,23 @@ create table jugadores (
   fecha_salida                 timestamptz,
   donadas_temporada_anterior   int
 );
-create index on jugadores (en_clan);
+create index if not exists jugadores_en_clan_idx on jugadores (en_clan);
 
 -- Columnas manuales de los líderes: tabla aparte para que solo ellos las vean
-create table jugadores_lideres (
+create table if not exists jugadores_lideres (
   tag                    text primary key references jugadores on delete cascade,
   en_grupo_whatsapp      boolean not null default false,
   inicio_prueba_colider  date
 );
 
-create view jugadores_actividad with (security_invoker = true) as
+create or replace view jugadores_actividad with (security_invoker = true) as
 select j.*,
   floor(extract(epoch from now() - coalesce(j.ultima_actividad, j.primera_vez_visto)) / 86400)::int as dias_sin_actividad
 from jugadores j;
 
 -- ───────────── Guerras ─────────────
 -- id = warTag en liga, o 'N|<preparationStartTime>|<tag rival>' en guerra normal
-create table guerras (
+create table if not exists guerras (
   id                 text primary key,
   tipo               text not null check (tipo in ('Normal','Liga')),
   temporada          text,
@@ -95,10 +97,10 @@ create table guerras (
   rival_insignia     text,
   rival_miembros     jsonb not null default '[]'   -- [[posición, TH, nombre], ...]
 );
-create index on guerras (inicio desc);
-create index on guerras (tipo, temporada);
+create index if not exists guerras_inicio_idx on guerras (inicio desc);
+create index if not exists guerras_tipo_temporada_idx on guerras (tipo, temporada);
 
-create table guerra_jugadores (
+create table if not exists guerra_jugadores (
   guerra_id              text not null references guerras on delete cascade,
   tag                    text not null,
   nombre                 text,
@@ -115,15 +117,15 @@ create table guerra_jugadores (
   actualizado            timestamptz default now(),
   primary key (guerra_id, tag)
 );
-create index on guerra_jugadores (tag);
+create index if not exists guerra_jugadores_tag_idx on guerra_jugadores (tag);
 
-create view guerra_jugadores_v with (security_invoker = true) as
+create or replace view guerra_jugadores_v with (security_invoker = true) as
 select gj.*, g.tipo, g.temporada, g.estado, g.inicio, g.rival, g.resultado,
   case when g.estado = 'Terminada' then gj.ataques_disponibles - gj.ataques_usados end as ataques_perdidos
 from guerra_jugadores gj join guerras g on g.id = gj.guerra_id;
 
 -- ───────────── Liga ─────────────
-create table ligas (
+create table if not exists ligas (
   temporada   text primary key,             -- '2026-10-01'
   posicion    int,
   de          int,
@@ -136,7 +138,7 @@ create table ligas (
 );
 
 -- ───────────── Capital ─────────────
-create table capital_fines (
+create table if not exists capital_fines (
   inicio     timestamptz primary key,
   fin        timestamptz,
   estado     text,
@@ -147,7 +149,7 @@ create table capital_fines (
   medallas   int default 0
 );
 
-create table capital_participantes (
+create table if not exists capital_participantes (
   inicio      timestamptz not null references capital_fines on delete cascade,
   tag         text not null,
   nombre      text,
@@ -159,7 +161,7 @@ create table capital_participantes (
 );
 
 -- ───────────── Novedades y movimientos ─────────────
-create table novedades (             -- tipos: entro, volvio, salio, th, rol, heroe, guerra
+create table if not exists novedades (   -- tipos: entro, volvio, salio, th, rol, heroe, guerra
   id      bigserial primary key,
   fecha   timestamptz not null default now(),
   tipo    text not null,
@@ -167,9 +169,9 @@ create table novedades (             -- tipos: entro, volvio, salio, th, rol, he
   nombre  text,
   detalle jsonb not null default '{}'
 );
-create index on novedades (fecha desc);
+create index if not exists novedades_fecha_idx on novedades (fecha desc);
 
-create table movimientos (
+create table if not exists movimientos (
   id          bigserial primary key,
   fecha       timestamptz not null default now(),
   movimiento  text not null check (movimiento in ('Entró','Volvió','Se fue')),
@@ -177,16 +179,16 @@ create table movimientos (
   nombre      text,
   th          int
 );
-create index on movimientos (fecha desc);
+create index if not exists movimientos_fecha_idx on movimientos (fecha desc);
 
 -- ───────────── Hojas manuales de los líderes ─────────────
-create table multicuentas (
+create table if not exists multicuentas (
   id          bigserial primary key,
   secundaria  text not null,
   principal   text not null
 );
 
-create table bases (
+create table if not exists bases (
   id      bigserial primary key,
   th      int not null,
   tipo    text not null check (tipo in ('Guerra','Clasificatorias','Farmeo')),
@@ -195,10 +197,10 @@ create table bases (
   notas   text default '',
   imagen  text default ''
 );
-create index on bases (th);
+create index if not exists bases_th_idx on bases (th);
 
 -- ───────────── Estado interno ─────────────
-create table avisos_enviados (
+create table if not exists avisos_enviados (
   clave      text primary key,       -- '<guerra>|<horas>' o '<guerra>|fin'
   enviado_en timestamptz not null default now()
 );
@@ -212,20 +214,25 @@ begin
   foreach t in array array['clan','jugadores','guerras','guerra_jugadores','ligas','capital_fines',
     'capital_participantes','novedades','movimientos','bases'] loop
     execute format('alter table %I enable row level security', t);
+    execute format('drop policy if exists "lectura" on %I', t);
     execute format('create policy "lectura" on %I for select using (true)', t);
   end loop;
 end $$;
 
 alter table lideres enable row level security;
+drop policy if exists "ver propio" on lideres;
 create policy "ver propio" on lideres for select using (user_id = auth.uid());
 
 alter table avisos_enviados enable row level security;   -- sin políticas: solo service_role
 
 -- Solo líderes: ver y editar
 alter table jugadores_lideres enable row level security;
+drop policy if exists "solo lideres" on jugadores_lideres;
 create policy "solo lideres" on jugadores_lideres for all using (es_lider()) with check (es_lider());
 
 alter table multicuentas enable row level security;
+drop policy if exists "solo lideres" on multicuentas;
 create policy "solo lideres" on multicuentas for all using (es_lider()) with check (es_lider());
 
+drop policy if exists "lideres editan bases" on bases;
 create policy "lideres editan bases" on bases for all using (es_lider()) with check (es_lider());
