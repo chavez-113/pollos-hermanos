@@ -12,7 +12,7 @@ Todas son idempotentes: se pueden correr varias veces. El nombre de cada archivo
 | `20261229200649_mejoras.sql` | ✅ aplicada | `perfiles`, `metas`, `plan_guerra`, `anuncios`, `push_tokens`, `preferencias_avisos`. |
 | `20261229211403_invitaciones_lider.sql` | ✅ aplicada | Códigos de invitación de líder y `quitar_lider`. |
 | `20261229213300_ajustes_rls.sql` | ✅ aplicada | Rendimiento de RLS: `(select auth.uid())` y una política por acción. |
-| `20261229235900_traspasos.sql` | ⏳ probada en local, sin aplicar | Pasar la sesión a otro teléfono. Al aplicarla se renombra con su versión real. |
+| `20261229222021_traspasos.sql` | ✅ aplicada | Pasar la sesión a otro teléfono. |
 | `cron.sql` | ⏳ sin aplicar | Programa las Edge Functions y limpia `novedades` de más de 90 días. Va **después** de desplegar las funciones. Usa Vault para la `service_role_key`. |
 
 ## Tablas y permisos
@@ -37,8 +37,8 @@ Vistas: `jugadores_actividad` (días sin actividad) y `guerra_jugadores_v` (con 
 | `crear_invitacion()` | Líderes | Devuelve un código de 10 caracteres, de un solo uso, que vence en 24 h. |
 | `canjear_invitacion(codigo, nombre)` | Con sesión | La sesión actual queda como líder. |
 | `quitar_lider(id)` | Líderes | Quita a un líder; nunca al último. |
-| `crear_traspaso()` *(sin aplicar)* | Con sesión | Código de 10 minutos para pasar la sesión a otro teléfono. |
-| `canjear_traspaso(codigo)` *(sin aplicar)* | Con sesión | Mueve perfil, metas, preferencias, lugar de líder y anuncios al usuario actual. |
+| `crear_traspaso()` | Con sesión | Código de 10 minutos para pasar la sesión a otro teléfono. |
+| `canjear_traspaso(codigo)` | Con sesión | Mueve perfil, metas, preferencias, lugar de líder y anuncios al usuario actual. |
 
 Los códigos se guardan como sha256; el código en claro solo lo ve quien lo generó.
 

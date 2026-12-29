@@ -41,6 +41,6 @@ Las pantallas solo conocen la interfaz `ClanRepository` (`app/lib/data/clan_repo
 ## Identidad (fase 2)
 - **Miembros:** sesión anónima de Supabase, invisible. "Este soy yo", metas, push y preferencias quedan ligados a su `auth.uid()`.
 - **Líderes:** un líder genera un código de invitación de un solo uso; quien lo canjea queda en la tabla `lideres`. `es_lider()` decide los permisos en la base de datos.
-- **Cambio de teléfono:** código de traspaso de 10 minutos que mueve los datos del usuario viejo al nuevo (migración preparada, sin aplicar).
+- **Cambio de teléfono:** código de traspaso de 10 minutos que mueve los datos del usuario viejo al nuevo.
 
 Detalle y motivos en [decisiones.md](decisiones.md).
