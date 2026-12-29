@@ -4,6 +4,7 @@ apk/
 *.aab
 
 # Configuración con URLs reales del Apps Script (producción). Plantilla: app/config/ejemplo.json
+ignores/
 app/config/*.json
 !app/config/ejemplo.json
 
