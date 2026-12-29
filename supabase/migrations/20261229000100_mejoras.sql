@@ -4,9 +4,11 @@
 -- ───────────── Este soy yo: vínculo usuario ↔ jugador ─────────────
 create table perfiles (
   user_id  uuid primary key references auth.users on delete cascade,
-  tag      text unique not null,        -- tag de su cuenta principal
+  tag      text not null,               -- tag de su cuenta principal; sin unique: varios teléfonos
+                                        -- o una sesión anónima nueva pueden reclamar el mismo tag
   creado   timestamptz not null default now()
 );
+create index on perfiles (tag);
 
 -- ───────────── Mi perfil y metas ─────────────
 create table metas (
