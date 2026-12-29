@@ -136,4 +136,5 @@ Fechas en milisegundos epoch. Los nombres de campo están en español.
   - `supabase/migrations/20261229000000_esquema_inicial.sql`: el `schema.sql` del zip con los arreglos (datos de líderes en `jugadores_lideres` y `multicuentas` solo para líderes, vistas con `security_invoker`).
   - `supabase/migrations/20261229000100_mejoras.sql`: perfiles (este soy yo), metas, plan_guerra, anuncios, push_tokens, preferencias_avisos.
   - `supabase/cron.sql`: se aplica después de las Edge Functions; usa Vault para la `service_role_key` y limpia novedades de más de 90 días.
+- **Acceso (decidido 2026-12-29):** los miembros usan sesión anónima de Supabase (sin login visible; "Este soy yo", metas y push quedan en su `auth.uid()`). Los líderes entran con un **código de invitación** de un solo uso (24 h) que genera otro líder en Gestión (`20261229000200_invitaciones_lider.sql`). Nada de Google ni enlace mágico. Hay que activar "Anonymous sign-ins" en el proyecto (pedir OK). El primer líder se da de alta a mano con un `insert into lideres`.
 - Falta: Edge Functions `actualizar-guerras` y `actualizar-miembros` (portar de `Codigo.gs`), login, FCM, `SupabaseRepository` en la app.
