@@ -23,6 +23,9 @@ Clan **Pollos Hermanos** de Clash of Clans (tag `#2JCV9C9CC`). Hoy funciona con:
 
 **Objetivo:** convertirlo en una **app Flutter**.
 
+## Documentación
+La documentación viva del proyecto está en [`docs/`](docs/README.md): arquitectura, app, Supabase, decisiones, notas, pendientes y bugs. Mantenerla al día en cada cambio.
+
 ## Archivos
 | Qué | Ruta |
 |---|---|
