@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../data/clan_store.dart';
+import '../../data/supabase_sesion.dart';
 
 /// Ajustes: tema, datos, zona de líderes y aviso de contenido no oficial.
 class AjustesPage extends StatelessWidget {
@@ -52,6 +53,12 @@ class AjustesPage extends StatelessWidget {
           titulo: 'Fuente de datos',
           detalle: store.repo.origen,
           icono: PhosphorIconsRegular.link,
+        ),
+        const Divider(),
+        ValueListenableBuilder(
+          valueListenable: estadoSupabase,
+          builder: (_, estado, _) =>
+              FilaLista(titulo: 'Supabase (fase 2)', detalle: estado, icono: PhosphorIconsRegular.database),
         ),
       ]),
       seccion('Cuenta'),
