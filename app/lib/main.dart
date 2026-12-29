@@ -7,7 +7,7 @@ import 'data/supabase_sesion.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  iniciarSupabase(); // sin await: no retrasa el arranque
+  SesionSupabase.instancia.iniciar(); // sin await: no retrasa el arranque
   final ClanRepository repo = appsScriptUrl.isEmpty ? DemoRepository() : AppsScriptRepository(appsScriptUrl);
   final store = ClanStore(repo)..iniciar();
   runApp(PollosApp(store: store));

@@ -17,6 +17,7 @@ class AjustesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = ClanScope.of(context);
+    final sesion = SesionSupabase.instancia;
     final actualizado = store.datos?.actualizado;
     Widget seccion(String t) => Text(t, style: context.txt.titleMedium);
 
@@ -56,7 +57,7 @@ class AjustesPage extends StatelessWidget {
         ),
         const Divider(),
         ValueListenableBuilder(
-          valueListenable: estadoSupabase,
+          valueListenable: sesion.estado,
           builder: (_, estado, _) =>
               FilaLista(titulo: 'Supabase (fase 2)', detalle: estado, icono: PhosphorIconsRegular.database),
         ),
@@ -76,7 +77,36 @@ class AjustesPage extends StatelessWidget {
           },
         ),
         const Divider(),
-        const FilaLista(titulo: 'Este soy yo', detalle: 'Disponible en la fase 2', icono: PhosphorIconsRegular.userCircle),
+        ValueListenableBuilder(
+          valueListenable: sesion.miTag,
+          builder: (_, tag, _) {
+            final yo = store.datos?.miembros.where((m) => m.tag == tag).firstOrNull;
+            return FilaLista(
+              titulo: 'Este soy yo',
+              detalle: !sesion.conectada
+                  ? 'Disponible en la fase 2'
+                  : tag == null
+                      ? 'Toca para elegir tu cuenta'
+                      : '${yo?.nombre ?? 'Cuenta'} · $tag',
+              icono: PhosphorIconsRegular.userCircle,
+              onTap: sesion.conectada ? () => context.go('/ajustes/yo') : null,
+            );
+          },
+        ),
+        const Divider(),
+        FilaLista(
+          titulo: 'Pasar a otro teléfono',
+          detalle: 'Código de un solo uso para llevar tus datos',
+          icono: PhosphorIconsRegular.qrCode,
+          onTap: sesion.conectada ? () => context.go('/ajustes/pasar') : null,
+        ),
+        const Divider(),
+        FilaLista(
+          titulo: 'Traer de otro teléfono',
+          detalle: 'Escanea el código del teléfono viejo',
+          icono: PhosphorIconsRegular.scan,
+          onTap: sesion.conectada ? () => context.go('/ajustes/traer') : null,
+        ),
         const Divider(),
         const FilaLista(titulo: 'Avisos', detalle: 'Disponible en la fase 2', icono: PhosphorIconsRegular.bell),
       ]),

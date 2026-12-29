@@ -11,6 +11,7 @@ import 'features/liga/liga_page.dart';
 import 'features/lideres/lideres_page.dart';
 import 'features/miembros/miembros_page.dart';
 import 'features/sistema/ajustes_page.dart';
+import 'features/sistema/cuenta_pages.dart';
 import 'features/sistema/estados.dart';
 
 final router = GoRouter(
@@ -58,7 +59,11 @@ final router = GoRouter(
         ]),
       ],
     ),
-    GoRoute(path: '/ajustes', builder: (_, _) => const AjustesPage()),
+    GoRoute(path: '/ajustes', builder: (_, _) => const AjustesPage(), routes: [
+      GoRoute(path: 'yo', builder: (_, _) => const EsteSoyYoPage()),
+      GoRoute(path: 'pasar', builder: (_, _) => const PasarTelefonoPage()),
+      GoRoute(path: 'traer', builder: (_, _) => const TraerTelefonoPage()),
+    ]),
   ],
 );
 
